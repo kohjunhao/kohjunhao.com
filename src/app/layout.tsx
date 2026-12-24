@@ -1,21 +1,21 @@
-import type { Metadata } from "next";
-import { Geist, Newsreader } from "next/font/google";
-import { Bar } from "@/components/bar";
+import type { Metadata, Viewport } from "next";
+import { Libre_Caslon_Display, Libre_Caslon_Text } from "next/font/google";
 import { leadText } from "@/lib/lead";
 import { site } from "@/lib/site";
 import "./site.css";
 
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const text = Libre_Caslon_Text({
+  variable: "--font-text",
   subsets: ["latin"],
-  axes: ["opsz"],
-  style: ["normal"],
+  weight: ["400", "700"],
+  style: "normal",
   display: "swap",
 });
 
-const geist = Geist({
-  variable: "--font-geist",
+const display = Libre_Caslon_Display({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 
@@ -42,15 +42,18 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f1e8d2",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${newsreader.variable} ${geist.variable}`}>
-      <body>
-        <div className="wrap">
-          <Bar />
-          {children}
-        </div>
-      </body>
+    // The front script marks this element before React loads.
+    <html lang="en" className={`${text.variable} ${display.variable}`} suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   );
 }

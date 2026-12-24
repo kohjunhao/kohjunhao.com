@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Side } from "@/components/side";
+import { site } from "@/lib/site";
 import { log } from "@/content/log";
 import { getProject, projects } from "@/lib/stock";
 
@@ -30,10 +31,15 @@ export default async function ProjectPage(props: { params: Promise<Params> }) {
 
   return (
     <div className="embed">
-      <div className="grid">
-        <Side back="log" />
-        <h1 className="title">{project.name}</h1>
-      </div>
+      <header>
+        <Link className="name" href="/">
+          {site.name}
+        </Link>
+        <h1>{project.name}</h1>
+        <Link className="link" href="/log">
+          Log
+        </Link>
+      </header>
       <iframe src={project.embed} title={project.name} />
     </div>
   );

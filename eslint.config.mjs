@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Standalone pages compiled in the browser; their script tags share globals the linter cannot see.
     "public/embeds/**",
+    // Local design studies, not in the repo.
+    ".audit/**",
   ]),
 ]);
 

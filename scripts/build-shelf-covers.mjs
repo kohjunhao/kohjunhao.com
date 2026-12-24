@@ -1,5 +1,6 @@
 // Fetches cover art for the shelf into public/shelf/<kind>/<slug>.webp and writes the
-// manifest src/data/covers.json ({ kind: { slug: { w, h, page } } }). Sources, all keyless:
+// manifest src/data/covers.json ({ kind: { slug: { w, h, page } } }). The pictures chosen by
+// hand in scripts/cover-picks.json come first, and null there means no right picture is known. Other sources, all keyless:
 // Open Library for books, the Steam store for PC games, and the lead image of the English
 // Wikipedia article for everything else, matched by title, year and type. Items that match
 // nothing get no cover and the pages draw a typographic tile instead.
@@ -12,12 +13,13 @@ import sharp from "sharp";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
 const SHELF = JSON.parse(readFileSync(join(ROOT, "src", "data", "shelf.json"), "utf8"));
+const PICKS = JSON.parse(readFileSync(join(HERE, "cover-picks.json"), "utf8"));
 const MANIFEST = join(ROOT, "src", "data", "covers.json");
 const OUT_DIR = join(ROOT, "public", "shelf");
 const UA = "kohjunhao.com shelf build (https://kohjunhao.com)";
 const COVER_WIDTH = 240;
 const WEBP_QUALITY = 80;
-const PAUSE_MS = 300;
+const PAUSE_MS = 100;
 const WIKI_API = "https://en.wikipedia.org/w/api.php";
 const WIKI_SUMMARY = "https://en.wikipedia.org/api/rest_v1/page/summary/";
 const MIN_IMAGE_WIDTH = 120;
@@ -141,11 +143,17 @@ let missed = 0;
 for (const kind of only) {
   manifest[kind] ??= {};
   for (const item of SHELF[kind].slice(0, limit)) {
-    if (manifest[kind][item.slug] && !force && existsSync(join(OUT_DIR, kind, `${item.slug}.webp`))) {
+    const pick = PICKS[kind]?.[item.slug];
+    if (pick === null) {
+      continue;
+    }
+    const current = manifest[kind][item.slug];
+    const repicked = pick !== undefined && pick.page !== current?.page;
+    if (current && !force && !repicked && existsSync(join(OUT_DIR, kind, `${item.slug}.webp`))) {
       continue;
     }
     try {
-      const found = await SOURCES[kind](item);
+      const found = pick ?? (await SOURCES[kind](item));
       const saved = found ? await save(kind, item, found) : null;
       if (saved) {
         manifest[kind][item.slug] = saved;

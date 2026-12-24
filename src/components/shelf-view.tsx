@@ -9,8 +9,8 @@ type Direction = "ascending" | "descending";
 type Sort = { col: number; dir: Direction } | null;
 
 const VIEWS: { id: View; label: string }[] = [
-  { id: "list", label: "List" },
   { id: "covers", label: "Covers" },
+  { id: "list", label: "List" },
 ];
 
 /** A header click sorts ascending, then descending, then back to the list's own order. */
@@ -42,7 +42,7 @@ function sorted(items: ShelfItem[], sort: Sort) {
 
 export function ShelfView({ shelf }: { shelf: Shelf }) {
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<View>("list");
+  const [view, setView] = useState<View>("covers");
   const [sort, setSort] = useState<Sort>(null);
   const needle = useDeferredValue(query.trim().toLowerCase());
 
@@ -60,7 +60,7 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
   const total = shelf.items.length;
   const shown = view === "covers" ? withCovers.length : rows.length;
   const coverless = rows.length - withCovers.length;
-  const count = `${int(shown)} of ${int(total)}${view === "covers" && coverless > 0 ? `. ${int(coverless)} without a cover.` : ""}`;
+  const count = `${int(shown)} of ${int(total)}${view === "covers" && coverless > 0 ? `. The other ${int(coverless)} ${coverless === 1 ? "is" : "are"} in the list.` : ""}`;
 
   const cols = shelf.columns.map((c) => c.width).join(" ");
   const phoneCols = shelf.columns
@@ -128,8 +128,10 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
         <ul className={shelf.coverShape === "square" ? "covers square" : "covers"}>
           {withCovers.map((item) => (
             <li key={item.key}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized covers; the optimiser would only re-encode them */}
-              <img src={item.cover!.src} width={item.cover!.w} height={item.cover!.h} alt="" loading="lazy" decoding="async" />
+              <div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized covers; the optimiser would only re-encode them */}
+                <img src={item.cover!.src} width={item.cover!.w} height={item.cover!.h} alt="" loading="lazy" decoding="async" />
+              </div>
               <span>{item.title}</span>
             </li>
           ))}

@@ -75,3 +75,11 @@ export function tally(labels: string[]): [label: string, count: number][] {
 }
 
 export const hostName = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+
+/** `Man prints it. Again.` becomes `man-prints-it-again`, for addresses. */
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/['\u2019]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");

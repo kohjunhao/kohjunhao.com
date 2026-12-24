@@ -19,7 +19,7 @@ export function getArticle(slug: string) {
   return articles.find((a) => a.slug === slug);
 }
 
-/** `4 essays from 2022.` */
-export const writingSummary = `${counted(articles.length, "essay", "essays")} from ${yearSpan(articles.map((a) => a.date))}.`;
+/** `4 essays I wrote in 2022.` */
+export const writingSummary = `${counted(articles.length, "essay", "essays")} I wrote in ${yearSpan(articles.map((a) => a.date))}.`;
 
 export const readingTime = (a: Article) => `${a.minutes} min`;

@@ -1,28 +1,26 @@
-import type { Metadata } from "next";
+import Link from "next/link";
+import { pageMetadata } from "@/lib/metadata";
 import { SHELF_ORDER, shelves, type ShelfId } from "@/lib/shelf";
+import { Sheet } from "./sheet";
 import { ShelfView } from "./shelf-view";
-import { PageHead, Side, SideLink } from "./side";
 
-export const shelfMetadata = (id: ShelfId): Metadata => ({
-  title: shelves[id].name,
-  description: shelves[id].summary,
-});
+export const shelfMetadata = (id: ShelfId) =>
+  pageMetadata({ title: shelves[id].name, description: shelves[id].summary, path: `/${id}` });
 
 export function ShelfPage({ id }: { id: ShelfId }) {
   const shelf = shelves[id];
+  const tabs = (
+    <nav className="tabs" aria-label="Shelf">
+      {SHELF_ORDER.map((s) => (
+        <Link key={s} href={`/${s}`} aria-current={s === id ? "page" : undefined}>
+          {shelves[s].name}
+        </Link>
+      ))}
+    </nav>
+  );
   return (
-    <div className="grid">
-      <Side back="shelf">
-        {SHELF_ORDER.map((s) => (
-          <SideLink key={s} href={`/${s}`} current={s === id}>
-            {shelves[s].name}
-          </SideLink>
-        ))}
-      </Side>
-      <div>
-        <PageHead name={shelf.name} lines={[shelf.summary]} />
-        <ShelfView shelf={shelf} />
-      </div>
-    </div>
+    <Sheet kind="shelf" title={shelf.name} lines={[shelf.summary]} tools={tabs}>
+      <ShelfView shelf={shelf} />
+    </Sheet>
   );
 }

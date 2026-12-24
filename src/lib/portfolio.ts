@@ -15,10 +15,11 @@ const categories = tally(investments.map((i) => i.category ?? "Crypto"));
 /** `89 companies` */
 export const companyCount = counted(companies.length, "company", "companies");
 
-/** `89 companies. 73 crypto, 16 frontier tech.` */
-export const portfolioSummary = `${companyCount}. ${categories.map(([name, n]) => `${n} ${name.toLowerCase()}`).join(", ")}.`;
+/** `89 companies: 73 in crypto and 16 in frontier tech.` */
+export const portfolioSummary = `${companyCount}: ${categories.map(([name, n]) => `${n} in ${name.toLowerCase()}`).join(" and ")}.`;
 
-/** `Applications 35, DeFi 25, Infrastructure 19, DePIN 5, AI 5`, ties in A to Z list order. */
-export const sectorCounts = tally(companies.map((c) => c.sector))
-  .map(([sector, n]) => `${sector} ${n}`)
-  .join(", ");
+/** The companies by sector, largest sector first, A to Z within each. */
+export const sectors = tally(companies.map((c) => c.sector)).map(([sector]) => ({
+  sector,
+  companies: companies.filter((c) => c.sector === sector).map((c) => c.name),
+}));

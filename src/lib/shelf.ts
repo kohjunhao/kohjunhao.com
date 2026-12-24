@@ -25,7 +25,7 @@ type Book = {
 
 type Game = { slug: string; title: string };
 
-type CoverEntry = { w: number; h: number };
+type CoverEntry = { w: number; h: number; color?: string };
 
 export type Cover = { src: string; w: number; h: number };
 
@@ -93,7 +93,7 @@ export const shelves: Record<ShelfId, Shelf> = {
   films: {
     id: "films",
     name: "Films",
-    summary: `${int(films.length)} films and series. ${oneDecimal(filmHours)} hours watched.`,
+    summary: `${int(films.length)} films and series, about ${int(Math.round(filmHours))} hours of my life.`,
     coverShape: "portrait",
     columns: [
       col("Title", "minmax(0,2.2fr)", true),
@@ -120,7 +120,7 @@ export const shelves: Record<ShelfId, Shelf> = {
   games: {
     id: "games",
     name: "Games",
-    summary: `${counted(videoGames.length + boardGames.length, "game", "games")}. ${counted(videoGames.length, "video game", "video games")} and ${counted(boardGames.length, "board game", "board games")}.`,
+    summary: `${counted(videoGames.length, "video game", "video games")} and ${counted(boardGames.length, "board game", "board games")}.`,
     coverShape: "square",
     columns: [col("Title", "minmax(0,1fr)", true), col("Kind", "120px", true)],
     items: GAME_KINDS.flatMap((kind) =>
@@ -135,7 +135,7 @@ export const shelves: Record<ShelfId, Shelf> = {
   books: {
     id: "books",
     name: "Books",
-    summary: `${counted(books.length, "book", "books")}.`,
+    summary: `${counted(books.length, "book", "books")} I've read.`,
     coverShape: "portrait",
     columns: [col("Title", "minmax(0,1.6fr)", true), col("Author", "minmax(0,1fr)", true), col("Read", "110px", false)],
     items: books.map((b) => ({
@@ -146,5 +146,13 @@ export const shelves: Record<ShelfId, Shelf> = {
     })),
   },
 };
+
+/** The books as they stand in the room on the front page. `color` is the main colour of the cover. */
+export const bookSpines = books.map((b) => ({
+  title: b.title,
+  author: b.author,
+  cover: cover("books", b.slug)?.src ?? null,
+  color: covers.books?.[b.slug]?.color ?? null,
+}));
 
 export const SHELF_ORDER: ShelfId[] = ["films", "games", "books"];

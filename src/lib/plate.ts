@@ -2,9 +2,9 @@
  * The sky behind the 1828 plate at any minute of a Singapore day: its colour, where the sun or
  * moon sits, and the moon's phase.
  *
- * Everything lives inside this one function because the home page inlines its source
- * (`${plateModel}`) in a script that paints the sky before React loads, so a night visit never
- * flashes cream first. Nothing in here may refer to a name outside the function.
+ * Everything lives inside this one function because components/front.ts inlines its source
+ * (`${plateModel}`) in a script that sets the page to day or night before React loads, so a
+ * night visit never flashes cream first. Nothing in here may refer to a name outside the function.
  */
 export function plateModel() {
   type Rgb = [r: number, g: number, b: number];

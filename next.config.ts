@@ -8,6 +8,9 @@ const OLD_ARTICLE_SLUGS: Record<string, string> = {
   "defi-1-problems-and-road-back": "defi-1-0-the-problems-and-the-road-back-up",
 };
 
+// Projects that had a page of their own and are now a line in the log.
+const OLD_PROJECTS = "kohjunhao-com|aizome|x-likes-aggregator|alfred|compendium";
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   async redirects() {
@@ -17,7 +20,11 @@ const nextConfig: NextConfig = {
       permanent: true,
     }));
     // The projects index was folded into the log, which links each project.
-    return [...essays, { source: "/projects", destination: "/", permanent: true }];
+    return [
+      ...essays,
+      { source: "/projects", destination: "/log", permanent: true },
+      { source: `/projects/:old(${OLD_PROJECTS})`, destination: "/log", permanent: true },
+    ];
   },
 };
 

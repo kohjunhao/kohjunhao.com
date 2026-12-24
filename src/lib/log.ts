@@ -1,5 +1,6 @@
 import { log, type LogEntry, type Status } from "@/content/log";
-import { counted, dayMonth, dayRange, hostName, monthKey, monthName } from "./format";
+import { guessSize, type VesselEntry } from "@/harbour/roads";
+import { dayMonth, dayRange, hostName, monthKey, monthName, slugify, yearOf } from "./format";
 
 /** Failed endings show in red; the rest in grey. An entry with no status shipped and shows none. */
 export type Tone = "failed" | "quiet";
@@ -14,8 +15,10 @@ const TONES: Record<Status, Tone> = {
 };
 
 export type LogRow = {
-  key: string;
+  slug: string;
   when: string;
+  /** With the year, for the entry's own page. */
+  date: string;
   title: string;
   deck: string;
   link: { href: string; text: string } | null;
@@ -33,9 +36,11 @@ function linkText(href: string) {
 }
 
 function toRow(e: LogEntry): LogRow {
+  const when = e.until ? dayRange(e.date, e.until) : dayMonth(e.date);
   return {
-    key: `${e.date} ${e.title}`,
-    when: e.until ? dayRange(e.date, e.until) : dayMonth(e.date),
+    slug: slugify(e.title),
+    when,
+    date: `${when} ${yearOf(e.until ?? e.date)}`,
     title: e.title,
     deck: e.deck,
     link: e.href ? { href: e.href, text: linkText(e.href) } : null,
@@ -44,19 +49,38 @@ function toRow(e: LogEntry): LogRow {
   };
 }
 
+/** Newest first. */
+export const entries: LogRow[] = log.map(toRow);
+
+const WRECKED: Status[] = ["Missed", "Stopped", "Failed again", "Never shipped"];
+
+/** The same entries as the picture needs them. */
+export const vesselEntries: VesselEntry[] = log.map((e, i) => ({
+  slug: entries[i].slug,
+  title: e.title,
+  when: entries[i].date,
+  status: e.status ?? null,
+  failed: entries[i].status?.tone === "failed",
+  wrecked: e.status !== undefined && WRECKED.includes(e.status),
+  kind: e.kind,
+  size: e.size ?? guessSize(e),
+}));
+
 /** Newest month first, entries in log order within it. */
-export const logMonths: LogMonth[] = log.reduce<LogMonth[]>((months, e) => {
+export const logMonths: LogMonth[] = log.reduce<LogMonth[]>((months, e, i) => {
   const key = monthKey(e.date);
   const current = months.at(-1);
   if (current?.key === key) {
-    current.rows.push(toRow(e));
+    current.rows.push(entries[i]);
     return months;
   }
-  return [...months, { key, name: monthName(e.date), rows: [toRow(e)] }];
+  return [...months, { key, name: monthName(e.date), rows: [entries[i]] }];
 }, []);
 
-const newest = log[0];
 const oldest = log[log.length - 1];
 
-/** `44 things made since April. Latest 13 Nov.` */
-export const logSummary = `${counted(log.length, "thing", "things")} made since ${monthName(oldest.date)}. Latest ${dayMonth(newest.until ?? newest.date)}.`;
+/** What the log holds, for search results and link previews. */
+export const logSummary = `What I've been working on since ${monthName(oldest.date)} ${yearOf(oldest.date)}.`;
+
+/** How to read the picture beside the list. */
+export const logKey = "Every ship out there is one of these. The sunk ones didn't work out.";
