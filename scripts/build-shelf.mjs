@@ -30,6 +30,9 @@ const cell = (row, i) =>
     .toString()
     .trim()
     .replace(/^(\d+)\.0$/, "$1");
+// A title that is a percentage, such as the series "3%", comes out as "0.03".
+const filmTitle = (row) =>
+  cell(row, FILM.title).replace(/^0\.\d+$/, (share) => `${Number((share * 100).toFixed(2))}%`);
 const list = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
 const number = (text) => (text === "" || text === "N/A" ? null : Number(text));
 
@@ -62,8 +65,8 @@ function films(rows) {
       .map((row) => {
         const year = number(cell(row, FILM.year));
         return {
-          slug: slugify(cell(row, FILM.title), year),
-          title: cell(row, FILM.title),
+          slug: slugify(filmTitle(row), year),
+          title: filmTitle(row),
           year,
           type: cell(row, FILM.type) || "Movie",
           genres: list(cell(row, FILM.genre)),
