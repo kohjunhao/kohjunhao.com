@@ -7,7 +7,7 @@ export const metadata = pageMetadata({ title: "Log", description: logSummary, pa
 
 export default function LogPage() {
   return (
-    <Sheet kind="ledger" title="Log" lines={[logSummary, logKey]}>
+    <Sheet kind="ledger" title="Log" lines={[logKey]}>
       {logMonths.map((month) => (
         <section key={month.key}>
           <h2 className="month">{month.name}</h2>

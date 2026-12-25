@@ -22,6 +22,7 @@ description: Check that kohjunhao.com works end to end after a change, with the 
 - Click Sound on a phone, then open an essay. The switch stays in the header.
 - `/log`, one entry, `/investments`, `/films`, one essay and `/contact`. Each opens a sheet beside the picture, and the camera moves.
 - Click a ship. Its entry opens. Escape goes to the log, then to the front page, and focus goes back to the link in the key.
+- On a phone, open `/books` and tap List, then Covers. The search row stays on one line and nothing under it moves.
 - With reduced motion on, nothing moves by itself.
 - With WebGL off (Chrome's `--disable-3d-apis`), every page reads as a plain document.
 

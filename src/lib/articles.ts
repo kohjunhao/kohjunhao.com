@@ -8,6 +8,8 @@ export type Article = {
   date: string;
   description: string;
   minutes: number;
+  /** Each picture in the essay, with its size in pixels. */
+  pictures: { src: string; w: number; h: number }[];
   markdown: string;
 };
 

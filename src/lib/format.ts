@@ -28,6 +28,14 @@ export const oneDecimal = (n: number) =>
 /** `1 essay`, `4 essays`, `1,006 films` */
 export const counted = (n: number, one: string, many: string) => `${int(n)} ${n === 1 ? one : many}`;
 
+/** Beside a search box: `12 of 605` once a search has narrowed the list, and nothing while all of it shows. */
+export const searchCount = (searching: boolean, shown: number, total: number) =>
+  searching ? `${int(shown)} of ${int(total)}` : "";
+
+/** Under a wall of covers: `3 more without a cover are in the list.` */
+export const coverlessNote = (n: number) =>
+  `${int(n)} more without a cover ${n === 1 ? "is" : "are"} in the list.`;
+
 /** `12 Nov` */
 export function dayMonth(iso: string) {
   const d = toDate(iso);

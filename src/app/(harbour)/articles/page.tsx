@@ -8,7 +8,7 @@ export const metadata = pageMetadata({ title: "Writing", description: writingSum
 
 export default function ArticlesPage() {
   return (
-    <Sheet kind="leaflet" title="Writing" lines={[writingSummary]}>
+    <Sheet kind="leaflet" title="Writing">
       <ul className="essays">
         {articles.map((a) => (
           <li key={a.slug}>

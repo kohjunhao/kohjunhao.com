@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { counted, dayMonth, dayRange, fullDate, int, monthName, oneDecimal, tally, yearSpan } from "../src/lib/format.ts";
+import {
+  counted,
+  coverlessNote,
+  dayMonth,
+  dayRange,
+  fullDate,
+  int,
+  monthName,
+  oneDecimal,
+  searchCount,
+  tally,
+  yearSpan,
+} from "../src/lib/format.ts";
 
 test("dates read as day and short month", () => {
   assert.equal(dayMonth("2026-11-12"), "12 Nov");
@@ -41,4 +53,16 @@ test("tally sorts by count and keeps first-seen order for ties", () => {
     ["c", 1],
     ["d", 1],
   ]);
+});
+
+test("a shelf shows no count until a search narrows it", () => {
+  assert.equal(searchCount(false, 605, 605), "");
+  assert.equal(searchCount(false, 71, 74), "");
+  assert.equal(searchCount(true, 12, 605), "12 of 605");
+  assert.equal(searchCount(true, 0, 1006), "0 of 1,006");
+});
+
+test("the note under the covers counts what has no cover", () => {
+  assert.equal(coverlessNote(3), "3 more without a cover are in the list.");
+  assert.equal(coverlessNote(1), "1 more without a cover is in the list.");
 });

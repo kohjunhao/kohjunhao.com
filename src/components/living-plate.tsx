@@ -28,6 +28,10 @@ const MINUTES_PER_HOUR = 60;
 const NOON = 12 * MINUTES_PER_HOUR;
 const CLOCK_REFRESH_MS = 20_000;
 
+const TOWN = "Singapore";
+const RAINING = `Raining in ${TOWN}`;
+const DRY = `Dry in ${TOWN}`;
+
 // Where the desk clock sends the day: to the lamp, or back to the morning.
 const EVENING = 21.5 * MINUTES_PER_HOUR;
 const MORNING = 10 * MINUTES_PER_HOUR;
@@ -408,7 +412,7 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
     const find = h.room()?.hover(x, y) ?? null;
     if (find) {
       coolDown(h);
-      showCaption(find.over, find.title || `${sky.clock(Number(range.current?.value))} in Singapore`, find);
+      showCaption(find.over, find.title || `${sky.clock(Number(range.current?.value))} in ${TOWN}`, find);
     }
     return find;
   }
@@ -656,7 +660,10 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
             }}
           />
           <span>
-            <span className="town">Singapore{gauged === null ? "" : gauged > 0 ? ", raining" : ", dry"} </span>
+            {/* The weather is written before the town, so the town never moves when it arrives. */}
+            <span className="town" data-widest={RAINING}>
+              <span>{gauged === null ? TOWN : gauged > 0 ? RAINING : DRY}</span>
+            </span>
             <b ref={clock}>{sky.clock(NOON)}</b>
           </span>
         </div>
@@ -700,11 +707,9 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
       </main>
 
       <nav className="key" aria-label="Key to the picture">
-        {places.map((p, i) => (
+        {places.map((p) => (
           <Link key={p.id} href={p.href} data-place={p.id} aria-current={p.id === place ? "true" : undefined}>
-            <span className="no">{i + 1}</span>
             <strong>{p.name}</strong>
-            <small>{p.key}</small>
           </Link>
         ))}
       </nav>

@@ -1,5 +1,6 @@
 // Builds src/content/articles.json from the essays saved off Paragraph in data/raw/articles/<slug>.md,
-// and copies each essay's pictures into public/articles/<slug>/<n>.webp.
+// and copies each essay's pictures into public/articles/<slug>/<n>.webp. Each picture's size goes into
+// the JSON, so the page can hold its place before it loads.
 // usage: node scripts/build-articles.mjs [--force]   (--force downloads pictures that already exist)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -102,25 +103,28 @@ async function localizeImages(slug, body) {
   const jobs = [];
   const rewritten = body.replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, (_, alt, url) => {
     const n = jobs.length + 1;
-    jobs.push({ file: join(dir, `${n}.webp`), url: originalUrl(url) });
-    return `![${alt}](/articles/${slug}/${n}.webp)`;
+    const src = `/articles/${slug}/${n}.webp`;
+    jobs.push({ src, file: join(dir, `${n}.webp`), url: originalUrl(url) });
+    return `![${alt}](${src})`;
   });
-  for (const { file, url } of jobs) {
-    if (existsSync(file) && !force) {
-      continue;
+  const pictures = [];
+  for (const { src, file, url } of jobs) {
+    if (!existsSync(file) || force) {
+      mkdirSync(dir, { recursive: true });
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`${url}: HTTP ${res.status}`);
+      }
+      await sharp(Buffer.from(await res.arrayBuffer()))
+        .resize({ width: IMG_MAX_WIDTH, withoutEnlargement: true })
+        .webp({ quality: WEBP_QUALITY })
+        .toFile(file);
+      console.log(`  ${file.slice(ROOT.length + 1)}`);
     }
-    mkdirSync(dir, { recursive: true });
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error(`${url}: HTTP ${res.status}`);
-    }
-    await sharp(Buffer.from(await res.arrayBuffer()))
-      .resize({ width: IMG_MAX_WIDTH, withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY })
-      .toFile(file);
-    console.log(`  ${file.slice(ROOT.length + 1)}`);
+    const { width, height } = await sharp(file).metadata();
+    pictures.push({ src, w: width, h: height });
   }
-  return rewritten;
+  return { markdown: rewritten, pictures };
 }
 
 function trimTo(text, max) {
@@ -153,13 +157,15 @@ for (const { slug, date } of ESSAYS) {
     throw new Error(`${slug}: no title in front matter or header`);
   }
   const cleaned = dropRepeatedCaptions(atxHeadings(stripChrome(afterHeader)).trim());
-  const markdown = `${(await localizeImages(slug, cleaned)).trim()}\n`;
+  const localized = await localizeImages(slug, cleaned);
+  const markdown = `${localized.markdown.trim()}\n`;
   articles.push({
     slug,
     title,
     date,
     description: trimTo(plain(meta.description ?? firstParagraph(markdown)), DESCRIPTION_MAX),
     minutes: Math.max(1, Math.round(countWords(markdown) / WORDS_PER_MINUTE)),
+    pictures: localized.pictures,
     markdown,
   });
 }

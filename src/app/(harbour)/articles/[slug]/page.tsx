@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Sheet } from "@/components/sheet";
-import { articles, getArticle, readingTime } from "@/lib/articles";
+import { articles, getArticle, readingTime, type Article } from "@/lib/articles";
 import { fullDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -13,24 +13,28 @@ const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Raw HTML in an essay is dropped, and a picture standing alone in its paragraph becomes a
-// figure captioned with its alt text.
-const markdown = new Marked({
-  renderer: {
-    html: () => "",
-    paragraph({ tokens }) {
-      const [only] = tokens;
-      if (tokens.length !== 1 || only.type !== "image") {
-        return false;
-      }
-      const alt = escapeHtml(only.text.replace(/\\(.)/g, "$1"));
-      const caption = alt ? `<figcaption>${alt}</figcaption>` : "";
-      return `<figure><img src="${escapeHtml(only.href)}" alt="${alt}" loading="lazy" decoding="async">${caption}</figure>\n`;
+// figure captioned with its alt text. The picture carries its size, so the text below it
+// doesn't jump when it loads.
+const markdownFor = (pictures: Article["pictures"]) =>
+  new Marked({
+    renderer: {
+      html: () => "",
+      paragraph({ tokens }) {
+        const [only] = tokens;
+        if (tokens.length !== 1 || only.type !== "image") {
+          return false;
+        }
+        const alt = escapeHtml(only.text.replace(/\\(.)/g, "$1"));
+        const caption = alt ? `<figcaption>${alt}</figcaption>` : "";
+        const size = pictures.find((p) => p.src === only.href);
+        const sized = size ? ` width="${size.w}" height="${size.h}"` : "";
+        return `<figure><img src="${escapeHtml(only.href)}"${sized} alt="${alt}" loading="lazy" decoding="async">${caption}</figure>\n`;
+      },
     },
-  },
-});
+  });
 
-function renderEssay(source: string) {
-  const html = markdown.parse(source, { async: false });
+function renderEssay(article: Article) {
+  const html = markdownFor(article.pictures).parse(article.markdown, { async: false });
   return html.replace(/<(script|iframe)\b[\s\S]*?(<\/\1>|$)/gi, "");
 }
 
@@ -71,7 +75,7 @@ export default async function ArticlePage(props: { params: Promise<Params> }) {
       lines={[readingTime(article)]}
       back={{ href: "/articles", text: "Writing" }}
     >
-      <article className="prose" dangerouslySetInnerHTML={{ __html: renderEssay(article.markdown) }} />
+      <article className="prose" dangerouslySetInnerHTML={{ __html: renderEssay(article) }} />
       <nav className="pager" aria-label="Essays">
         {older && (
           <Link href={`/articles/${older.slug}`} rel="prev">

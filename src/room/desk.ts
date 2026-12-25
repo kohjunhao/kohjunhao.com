@@ -35,6 +35,8 @@ const LEAFLETS = ["#a8432f", "#c9a24f", "#31525a", "#d8c7a0"];
 const LAMP_X = 0.4;
 const LAMP_Z = 0.13;
 const FLAME_Y = 0.338;
+/** The caption on the clock and the lamp. A click on either goes to the evening, or back to the morning. */
+const SWAP_HINT = "Click to swap day and night";
 
 const GLB = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -413,8 +415,8 @@ export async function desk({ walnut, brass }: Woods, contents: Contents, furnitu
   clock.rotation.y = 0.22;
   const face = dial(font);
   clock.add(face.mesh);
-  thing(clock, "Click to change day to night", "", null);
-  thing(lamp.body, "Click to change day to night", "", null);
+  thing(clock, SWAP_HINT, "", null);
+  thing(lamp.body, SWAP_HINT, "", null);
 
   if (statue && whale) {
     const size = new THREE.Box3().setFromObject(statue).getSize(new THREE.Vector3());

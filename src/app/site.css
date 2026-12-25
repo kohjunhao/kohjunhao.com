@@ -13,6 +13,8 @@
   --red: #9b3a22;
   --ochre: #c98d22;
   --sky: #f6eed9;
+  /* The least height of anything a finger has to hit. */
+  --target: 44px;
   --serif: var(--font-text), Georgia, serif;
   --display: var(--font-display), var(--font-text), Georgia, serif;
 }
@@ -131,26 +133,15 @@ h2 {
   margin-top: 26px;
 }
 .key a {
-  display: grid;
-  grid-template-columns: 18px 104px 1fr;
-  gap: 9px;
+  display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--target);
   padding: 7px 0;
   border-top: 1px solid var(--hair);
   text-decoration: none;
 }
-.no {
-  color: var(--soft);
-}
 .key strong {
   font: 400 21px/1.1 var(--display);
-}
-.key small {
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.3;
-  text-align: right;
 }
 .key a:hover strong,
 .key a[aria-current] strong {
@@ -190,6 +181,7 @@ h2 {
   margin: 0 0 6px;
 }
 .close {
+  position: relative;
   flex: none;
   border-bottom: 1px solid var(--ink);
   font-size: 14px;
@@ -244,6 +236,8 @@ h2 {
   grid-template-columns: 74px 1fr auto;
   gap: 14px;
   align-items: baseline;
+  align-content: center;
+  min-height: var(--target);
   padding: 8px 0;
   border-top: 1px solid #6d8f9455;
   line-height: 1.36;
@@ -300,9 +294,19 @@ h2 {
   padding: 0 32px 12px;
 }
 .tabs a {
+  position: relative;
   border-bottom: 1px solid #0000;
   color: var(--soft);
   text-decoration: none;
+}
+/* The words stay small; the part that takes a click or a finger is as tall as --target. */
+.tabs a::after,
+.switch button::after,
+.close::after,
+.toggle::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--target)) / 2) -8px;
 }
 .tabs a:hover,
 .tabs a[aria-current] {
@@ -311,18 +315,39 @@ h2 {
 }
 .tools {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 20px;
+  gap: 20px;
   margin: 0 0 20px;
   color: var(--soft);
   font-size: 14px;
+  white-space: nowrap;
+}
+/* The search box and its count share one underline, so a count that appears moves nothing outside it. */
+.finder {
+  display: flex;
+  flex: 0 1 250px;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  border-bottom: 1px solid var(--soft);
+}
+.finder:focus-within {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+.find:focus-visible {
+  outline: none;
+}
+.count {
+  flex: none;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .find {
-  width: 190px;
+  flex: 1;
+  width: 0;
+  min-width: 0;
   padding: 4px 0;
   border: 0;
-  border-bottom: 1px solid var(--soft);
   border-radius: 0;
   background: none;
   color: var(--ink);
@@ -334,8 +359,12 @@ h2 {
 }
 .switch {
   display: flex;
+  flex: none;
   gap: 16px;
   margin-left: auto;
+}
+.switch button {
+  position: relative;
 }
 .switch button[aria-pressed="true"],
 .switch button:hover,
@@ -389,6 +418,11 @@ h2 {
   text-align: center;
   overflow-wrap: anywhere;
 }
+.rest {
+  margin: 22px 0 0;
+  color: var(--soft);
+  font-size: 14px;
+}
 .tr {
   display: grid;
   grid-template-columns: var(--cols);
@@ -401,6 +435,14 @@ h2 {
   border-top: 0;
   color: var(--soft);
   font-size: 13px;
+}
+/* The whole header cell sorts its column. */
+.th button {
+  display: block;
+  width: 100%;
+  margin: -12px 0;
+  padding: 12px 0;
+  text-align: inherit;
 }
 .td {
   min-width: 0;
@@ -542,6 +584,7 @@ h2 {
 }
 .pager a {
   max-width: 48%;
+  min-height: var(--target);
   text-decoration: none;
 }
 .pager a:hover {
@@ -685,6 +728,21 @@ h2 {
     font-variant-numeric: lining-nums tabular-nums;
     text-align: right;
   }
+  /* As wide as its longest wording, so the slider and the switches stay put when the weather arrives. */
+  .clock .town {
+    display: inline-grid;
+    justify-items: end;
+    margin-right: 0.3em;
+  }
+  .town > span,
+  .town::after {
+    grid-area: 1 / 1;
+  }
+  .town::after {
+    content: attr(data-widest);
+    height: 0;
+    visibility: hidden;
+  }
   .clock input {
     appearance: none;
     width: 170px;
@@ -779,6 +837,7 @@ h2 {
     gap: 14px;
   }
   .toggle {
+    position: relative;
     padding: 4px 0;
     border: 0;
     background: none;
@@ -899,10 +958,6 @@ h2 {
     min-height: 0;
     padding: 12px 0;
   }
-  .live .indoors .key small,
-  .live .indoors .key .no {
-    display: none;
-  }
   .live .indoors .key strong {
     font: 400 16px/1.2 var(--serif);
   }
@@ -978,19 +1033,15 @@ h2 {
     z-index: 4;
     display: flex;
     flex-direction: column;
-    width: min(var(--sheet, 470px), calc(100% - 40px));
+    /* Two widths: this one for lists and cards, a wider one for reading and the shelves. */
+    --sheet: 520px;
+    width: min(var(--sheet), calc(100% - 40px));
     margin: 0;
     --lift: 0 14px 40px -18px #0009;
   }
-  .live .leaflet {
-    --sheet: 700px;
-  }
+  .live .leaflet,
   .live .shelf {
-    --sheet: 660px;
-  }
-  .live .ledger,
-  .live .manifest {
-    --sheet: 520px;
+    --sheet: 700px;
   }
   .live .card,
   .live .signals {
@@ -1019,14 +1070,7 @@ h2 {
     padding-top: 6px;
   }
   .live .key a {
-    grid-template-columns: auto auto;
-    gap: 0 9px;
-    align-items: baseline;
     border: 0;
-  }
-  .live .key small {
-    grid-column: 2;
-    text-align: left;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -1123,9 +1167,6 @@ h2 {
     .live .lead {
       font-size: 13px;
     }
-    .live .key small {
-      display: none;
-    }
   }
   @media (max-width: 1000px) {
     .live .page:not(.indoors) .lead {
@@ -1212,17 +1253,10 @@ h2 {
       padding: 4px 0 env(safe-area-inset-bottom);
     }
     .live .key a {
-      grid-template-columns: 18px 104px 1fr;
-      align-items: center;
       border-top: 1px solid var(--hair);
     }
     .live .key a:first-child {
       border-top: 0;
-    }
-    .live .key small {
-      display: block;
-      grid-column: 3;
-      text-align: right;
     }
     .live .page.away .key {
       visibility: hidden;
@@ -1318,8 +1352,7 @@ h2 {
       --top: 42px;
       --foot: 40px;
     }
-    .live .page:not(.indoors) .lead,
-    .live .key small {
+    .live .page:not(.indoors) .lead {
       display: none;
     }
     .live .indoors .lead {
@@ -1342,7 +1375,7 @@ h2 {
       top: calc(6px - var(--top));
       right: 0;
       bottom: calc(6px - var(--foot));
-      width: min(var(--sheet, 470px), 58%);
+      width: min(var(--sheet), 58%);
     }
     .live .card,
     .live .signals {

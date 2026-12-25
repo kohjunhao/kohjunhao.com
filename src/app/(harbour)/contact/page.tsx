@@ -17,7 +17,7 @@ export const metadata = pageMetadata({ title: "Contact", description: summary, p
 
 export default function ContactPage() {
   return (
-    <Sheet kind="signals" title="Contact" lines={[`Based in ${site.location}. Message me on any of these.`]}>
+    <Sheet kind="signals" title="Contact" lines={[`Based in ${site.location}.`]}>
       <ul className="hoist">
         {CONTACT.map((c) => (
           <li key={c.label}>

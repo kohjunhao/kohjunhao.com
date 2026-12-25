@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState, type CSSProperties } from "react";
-import { int } from "@/lib/format";
+import { coverlessNote, searchCount } from "@/lib/format";
 import type { Shelf, ShelfCell, ShelfItem } from "@/lib/shelf";
 
 type View = "list" | "covers";
@@ -33,6 +33,15 @@ function compareCells(a: ShelfCell, b: ShelfCell, dir: Direction) {
   return dir === "ascending" ? order : -order;
 }
 
+// The arrow goes on the side the label is not aligned to, so the label stays where it is.
+function headed(label: string, numeric: boolean, sort: Sort, col: number) {
+  if (sort?.col !== col) {
+    return label;
+  }
+  const arrow = sort.dir === "ascending" ? "↑" : "↓";
+  return numeric ? `${arrow} ${label}` : `${label} ${arrow}`;
+}
+
 function sorted(items: ShelfItem[], sort: Sort) {
   if (!sort) {
     return items;
@@ -57,10 +66,9 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
   const rows = useMemo(() => sorted(matches, sort), [matches, sort]);
   const withCovers = rows.filter((item) => item.cover);
 
-  const total = shelf.items.length;
   const shown = view === "covers" ? withCovers.length : rows.length;
   const coverless = rows.length - withCovers.length;
-  const count = `${int(shown)} of ${int(total)}${view === "covers" && coverless > 0 ? `. The other ${int(coverless)} ${coverless === 1 ? "is" : "are"} in the list.` : ""}`;
+  const count = searchCount(needle !== "", shown, shelf.items.length);
 
   const cols = shelf.columns.map((c) => c.width).join(" ");
   const phoneCols = shelf.columns
@@ -75,18 +83,20 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
   return (
     <>
       <div className="tools">
-        <input
-          className="find"
-          type="text"
-          enterKeyHint="search"
-          autoComplete="off"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Find"
-          aria-label="Find"
-        />
-        <span className="count" aria-live="polite">
-          {count}
+        <span className="finder">
+          <input
+            className="find"
+            type="text"
+            enterKeyHint="search"
+            autoComplete="off"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Find"
+            aria-label="Find"
+          />
+          <span className="count" aria-live="polite">
+            {count}
+          </span>
         </span>
         <span className="switch">
           {VIEWS.map((v) => (
@@ -108,8 +118,7 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
                 aria-sort={sort?.col === i ? sort.dir : undefined}
               >
                 <button type="button" onClick={() => setSort(nextSort(sort, i))}>
-                  {c.label}
-                  {sort?.col === i && (sort.dir === "ascending" ? " ↑" : " ↓")}
+                  {headed(c.label, c.numeric, sort, i)}
                 </button>
               </span>
             ))}
@@ -125,17 +134,20 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
           ))}
         </div>
       ) : (
-        <ul className={shelf.coverShape === "square" ? "covers square" : "covers"}>
-          {withCovers.map((item) => (
-            <li key={item.key}>
-              <div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized covers; the optimiser would only re-encode them */}
-                <img src={item.cover!.src} width={item.cover!.w} height={item.cover!.h} alt="" loading="lazy" decoding="async" />
-              </div>
-              <span>{item.title}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className={shelf.coverShape === "square" ? "covers square" : "covers"}>
+            {withCovers.map((item) => (
+              <li key={item.key}>
+                <div>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized covers; the optimiser would only re-encode them */}
+                  <img src={item.cover!.src} width={item.cover!.w} height={item.cover!.h} alt="" loading="lazy" decoding="async" />
+                </div>
+                <span>{item.title}</span>
+              </li>
+            ))}
+          </ul>
+          {coverless > 0 && <p className="rest">{coverlessNote(coverless)}</p>}
+        </>
       )}
     </>
   );
