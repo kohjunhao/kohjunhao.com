@@ -9,6 +9,7 @@ const ORIGIN = "https://kohjunhao.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "",
+    "/2026",
     "/log",
     ...entries.map((e) => `/log/${e.slug}`),
     ...SHELF_ORDER.map((id) => `/${id}`),

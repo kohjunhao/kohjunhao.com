@@ -37,6 +37,15 @@ const FULLMARKS = "https://fullmarks.sg";
 export const log: LogEntry[] = [
   {
     date: "2026-12-25",
+    kind: "video",
+    title: "Made my year into a pop-up book",
+    deck: "It's an 80 second film of what I made in 2026. Each page folds up into a paper scene, and one page is for the things that didn't work.",
+    href: "/2026",
+    image: "year-film",
+    size: "large",
+  },
+  {
+    date: "2026-12-25",
     kind: "build",
     title: "New front page",
     deck: "A desk by a window over Singapore harbour in 1828. The time and the rain are real.",

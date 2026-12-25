@@ -667,6 +667,56 @@ h2 {
   width: 100%;
   border: 1px solid var(--ink);
 }
+/* The film is as wide as the window allows with its title still in view. */
+.film {
+  max-width: calc((100dvh - 190px) * 16 / 9);
+  min-width: min(100%, 640px);
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+.film header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--top);
+  font-size: 14px;
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ink);
+  background: #26336f;
+}
+.film h1 {
+  margin: 22px 0 8px;
+  font: 400 32px/1.14 var(--display);
+}
+.film ol {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.film li {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hair);
+}
+.film small {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+@media (max-width: 520px) {
+  .film li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
 .lost {
   display: grid;
   place-content: center;
