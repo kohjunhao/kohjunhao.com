@@ -23,6 +23,9 @@ description: Check that kohjunhao.com works end to end after a change, with the 
 - `/log`, one entry, `/investments`, `/films`, one essay and `/contact`. Each opens a sheet beside the picture, and the camera moves.
 - Click a ship. Its entry opens. Escape goes to the log, then to the front page, and focus goes back to the link in the key.
 - On a phone, open `/books` and tap List, then Covers. The search row stays on one line and nothing under it moves.
+- On `/log`, click Research in the row of kinds. Only research entries and their months stay. Open one, go back with Log, and the row is as you left it.
+- Fetch `/feed.xml` and one share card, such as `/cards/log/built-my-own-music-app`. The feed lists the newest entry first, and the card shows the entry's title and date under the plate.
+- `/shorts` at 360 and 1440 wide. Every listed film shows a still, no `.mp4` is fetched before a film is played, and starting a second film stops the first.
 - With reduced motion on, nothing moves by itself.
 - With WebGL off (Chrome's `--disable-3d-apis`), every page reads as a plain document.
 

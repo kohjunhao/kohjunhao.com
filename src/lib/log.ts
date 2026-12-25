@@ -1,4 +1,5 @@
-import { log, type LogEntry, type Status } from "@/content/log";
+import { KINDS, log, type Kind, type LogEntry, type Status } from "@/content/log";
+import type { FeedEntry } from "./feed";
 import { guessSize, type VesselEntry } from "@/harbour/roads";
 import { dayMonth, dayRange, hostName, monthKey, monthName, slugify, yearOf } from "./format";
 
@@ -16,6 +17,9 @@ const TONES: Record<Status, Tone> = {
 
 export type LogRow = {
   slug: string;
+  /** Its place in the log, newest first, which is also its vessel in the picture. */
+  index: number;
+  kind: Kind;
   when: string;
   /** With the year, for the entry's own page. */
   date: string;
@@ -35,10 +39,12 @@ function linkText(href: string) {
   return href === "/investments" ? "Portfolio" : "Open it";
 }
 
-function toRow(e: LogEntry): LogRow {
+function toRow(e: LogEntry, index: number): LogRow {
   const when = e.until ? dayRange(e.date, e.until) : dayMonth(e.date);
   return {
     slug: slugify(e.title),
+    index,
+    kind: e.kind,
     when,
     date: `${when} ${yearOf(e.until ?? e.date)}`,
     title: e.title,
@@ -76,6 +82,19 @@ export const logMonths: LogMonth[] = log.reduce<LogMonth[]>((months, e, i) => {
   }
   return [...months, { key, name: monthName(e.date), rows: [entries[i]] }];
 }, []);
+
+/** The kinds of work the log holds, in the order the log names them, for the filter above the list. */
+export const logKinds: { id: Kind; label: string }[] = (Object.keys(KINDS) as Kind[])
+  .filter((id) => log.some((e) => e.kind === id))
+  .map((id) => ({ id, label: KINDS[id] }));
+
+/** The log for feed readers. Work that ran several days is dated by its last day. */
+export const feedEntries: FeedEntry[] = log.map((e, i) => ({
+  path: `/log/${entries[i].slug}`,
+  title: e.title,
+  summary: e.deck,
+  day: e.until ?? e.date,
+}));
 
 const oldest = log[log.length - 1];
 

@@ -4,7 +4,7 @@ export const KINDS = {
   research: "Research",
   print: "Print",
   video: "Video",
-  home: "Home",
+  home: "House",
   invest: "Invest",
 } as const;
 
@@ -35,6 +35,14 @@ const FULLMARKS = "https://fullmarks.sg";
 // Newest first. Every line here has to be true and safe to publish:
 // no client or operator names, no money, health or address details.
 export const log: LogEntry[] = [
+  {
+    date: "2026-12-25",
+    kind: "video",
+    title: "Made short films of things I've built",
+    deck: "Most are a small world, filmed in one unbroken shot. Their pictures are drawn in 3D by code and their sound is made by code.",
+    href: "/shorts",
+    size: "medium",
+  },
   {
     date: "2026-12-25",
     kind: "video",

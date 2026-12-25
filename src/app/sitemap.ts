@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "",
     "/2026",
+    "/shorts",
     "/log",
     ...entries.map((e) => `/log/${e.slug}`),
     ...SHELF_ORDER.map((id) => `/${id}`),

@@ -1,4 +1,6 @@
-/** The front page is the picture itself, which the layout draws. */
+import { site } from "@/lib/site";
+
+/** The front page is the picture itself, which the layout draws. Its heading is for screen readers and outlines. */
 export default function Home() {
-  return null;
+  return <h1 className="unseen">{site.name}</h1>;
 }

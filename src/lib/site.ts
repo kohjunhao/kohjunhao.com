@@ -1,5 +1,6 @@
 export const site = {
   name: "Koh Jun Hao",
+  origin: "https://kohjunhao.com",
   location: "Singapore",
   education: {
     school: "University of London",

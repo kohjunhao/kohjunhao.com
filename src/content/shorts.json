@@ -1,0 +1,59 @@
+[
+  {
+    "slug": "shoe",
+    "title": "Shoe",
+    "line": "A blackjack trainer that deals your mistakes again until you get them right.",
+    "href": "https://shoe-trainer.vercel.app"
+  },
+  {
+    "slug": "kaypoh",
+    "title": "Kaypoh",
+    "line": "A recap of your group chat, made into cards you can share.",
+    "href": "https://kaypoh-recap.vercel.app"
+  },
+  {
+    "slug": "causeway",
+    "title": "Causeway Weekly",
+    "line": "A weekly read on when the Singapore to Johor crossing will jam.",
+    "href": "https://causeway-weekly.vercel.app"
+  },
+  {
+    "slug": "site",
+    "title": "kohjunhao.com",
+    "line": "Every entry in my public log, as a paper boat on a sea of ink.",
+    "href": "/log"
+  },
+  {
+    "slug": "guards",
+    "title": "Session guards",
+    "line": "Four add-ons for Claude Code that stop a risky command and ask first.",
+    "href": "https://github.com/kohjunhao/session-guards"
+  },
+  {
+    "slug": "rare",
+    "title": "Rare",
+    "line": "A daily game where the rarest answer scores the most."
+  },
+  {
+    "slug": "winner",
+    "title": "Winner Stays",
+    "line": "A daily word game where the winner stays on."
+  },
+  {
+    "slug": "pit",
+    "title": "Pit",
+    "line": "Practice for blackjack dealers: pay every bet correctly, against the clock."
+  },
+  {
+    "slug": "fullmarks",
+    "title": "FullMarks",
+    "line": "Practise past papers and get marked point by point, the way the examiner marks.",
+    "href": "https://fullmarks.sg"
+  },
+  {
+    "slug": "groundcrew",
+    "title": "Groundcrew",
+    "line": "Robot uptime for Southeast Asia: the repair layer between robots and buildings.",
+    "href": "https://groundcrewrobotics.com"
+  }
+]

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Libre_Caslon_Display, Libre_Caslon_Text } from "next/font/google";
+import { FEED_PATH, FEED_TYPE } from "@/lib/feed";
 import { leadText } from "@/lib/lead";
 import { site } from "@/lib/site";
 import "./site.css";
@@ -19,19 +20,18 @@ const display = Libre_Caslon_Display({
   display: "swap",
 });
 
-const ORIGIN = "https://kohjunhao.com";
-
 export const metadata: Metadata = {
   title: {
     default: site.name,
     template: `%s · ${site.name}`,
   },
   description: leadText,
-  metadataBase: new URL(ORIGIN),
+  metadataBase: new URL(site.origin),
+  alternates: { types: { [FEED_TYPE]: FEED_PATH } },
   openGraph: {
     title: site.name,
     description: leadText,
-    url: ORIGIN,
+    url: site.origin,
     siteName: site.name,
     type: "website",
   },

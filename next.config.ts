@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   async headers() {
     // These files keep their names when they change, so a browser uses its copy for a day and then checks behind the page.
-    return ["harbour", "room", "shelf", "logos", "log", "plate", "film"].map((folder) => ({
+    return ["harbour", "room", "shelf", "logos", "log", "plate", "film", "shorts"].map((folder) => ({
       source: `/${folder}/:file+`,
       headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
     }));

@@ -81,6 +81,15 @@ h2 {
   border-color: var(--red);
   color: var(--red);
 }
+/* Read out, never drawn. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* ---------- The plain document ---------- */
 .page {
@@ -223,6 +232,30 @@ h2 {
 }
 .ledger .sheet-body {
   padding-left: 26px;
+}
+/* One kind of work at a time. The row takes a second line on a phone. */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  /* The scrolling sheet cuts anything above this row, so the top margin keeps a focus ring whole. */
+  margin: 4px 0 -6px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.kinds button {
+  flex: none;
+  min-height: var(--target);
+}
+.kinds button[aria-pressed="true"],
+.kinds button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.follow {
+  margin: 26px 0 0;
+  font-size: 14px;
 }
 .month {
   margin: 20px 0 4px;
@@ -716,6 +749,58 @@ h2 {
     grid-template-columns: 1fr;
     gap: 0;
   }
+}
+/* The short films, two or three across on a wide window and one on a phone. */
+.reel {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px 60px;
+}
+.reel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--top);
+  font-size: 14px;
+}
+.reel h1 {
+  margin: 22px 0 8px;
+  font: 400 32px/1.14 var(--display);
+}
+.reel .deck {
+  max-width: 640px;
+  margin-bottom: 26px;
+}
+.shorts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 34px 24px;
+}
+.shorts video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--ink);
+  background: #26336f;
+}
+.shorts h2 {
+  margin: 12px 0 2px;
+  font: 400 22px/1.2 var(--display);
+}
+.shorts p {
+  margin: 0 0 6px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.shorts .link {
+  font-size: 14px;
+}
+.more {
+  margin: 40px 0 0;
+  color: var(--soft);
+  font-size: 14px;
 }
 .lost {
   display: grid;

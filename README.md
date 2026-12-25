@@ -24,6 +24,7 @@ The data lives in `src/content/` and `src/data/`. Each kind of content has one t
 - `portfolio.ts` lists the companies A to Z with their sectors and counts. Notes, years and
   links in `stock.ts` never reach a page.
 - `articles.ts` holds the essays.
+- `feed.ts` writes the log and the essays as an Atom feed, served at `/feed.xml`.
 
 `src/lib/format.ts` formats dates and counts. `src/lib/plate.ts` is the sky behind the share card,
 and it also gives the time in Singapore. `src/lib/view.ts` says which part of the harbour each
@@ -88,6 +89,9 @@ Also:
   `data/raw/articles/`; `scripts/build-articles.mjs` turns them into `src/content/articles.json`.
 - `scripts/build-log-media.mjs` makes the thumbnails for the log from `scripts/log-media.json`.
 - `scripts/shot.mjs` screenshots pages with the installed Chrome.
+- `scripts/add-film.mjs <name>` puts a short film from `~/code/tiny-films/out` on `/shorts`: a 1280 wide
+  copy and a poster into `public/shorts/`, and its title and line into `src/content/shorts.json`.
+  `--all` adds every film that has a `web/` folder. A listed film with a file missing is left off the page.
 
 `data/raw/` is gitignored: it holds the private sheet export, commit emails, raw essays and the
 raw scan.
@@ -96,4 +100,5 @@ raw scan.
 
 Libre Caslon Text and Libre Caslon Display, loaded from Google Fonts by `next/font`. The share card
 draws with a static Newsreader file in `src/og/` (SIL Open Font License, see
-`src/og/OFL-Newsreader.txt`).
+`src/og/OFL-Newsreader.txt`). Each log entry and essay has a share card of its own
+under `/cards/`, drawn by `src/og/card.tsx` with its title and date.

@@ -23,7 +23,12 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
   if (!entry) {
     return {};
   }
-  return pageMetadata({ title: entry.title, description: entry.deck, path: `/log/${entry.slug}` });
+  return pageMetadata({
+    title: entry.title,
+    description: entry.deck,
+    path: `/log/${entry.slug}`,
+    card: `/cards/log/${entry.slug}`,
+  });
 }
 
 function Out({ link }: { link: NonNullable<LogRow["link"]> }) {

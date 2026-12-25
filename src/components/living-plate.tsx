@@ -21,6 +21,7 @@ import type { Place } from "@/lib/places";
 import { plateModel } from "@/lib/plate";
 import { oldAnchor, placeOf, spotFor, type Spot } from "@/lib/view";
 import { canDraw, isNight, LIVE, NIGHT } from "./front";
+import { keepInList } from "./log-list";
 
 const sky = plateModel();
 const MINUTES_PER_HOUR = 60;
@@ -326,6 +327,12 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
       return;
     }
     side.current?.querySelector<HTMLElement>(".sheet-body")?.focus({ preventScroll: true });
+    if (now.at === "entry") {
+      const opened = vessels.find((v) => v.slug === now.slug);
+      if (opened) {
+        keepInList(opened.kind);
+      }
+    }
     if (now.at === "log" && was.at === "entry") {
       const row = side.current?.querySelector<HTMLElement>(`[href="/log/${was.slug}"]`);
       returning.current = true;
@@ -333,7 +340,7 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
       returning.current = false;
       row?.scrollIntoView({ block: "center" });
     }
-  }, [pathname]);
+  }, [pathname, vessels]);
 
   useEffect(() => {
     const target = pathname === "/" ? oldAnchor(window.location.hash) : null;

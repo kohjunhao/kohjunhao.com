@@ -53,6 +53,7 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
     description: article.description,
     path: `/articles/${article.slug}`,
     publishedTime: article.date,
+    card: `/cards/articles/${article.slug}`,
   });
 }
 
