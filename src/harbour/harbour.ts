@@ -6,6 +6,7 @@ import { governor } from "./governor";
 import { groundY, shoreAt } from "./ground";
 import { lightHour, lightUniforms, moonPhase } from "./light";
 import { clamp, seeded, smooth } from "./random";
+import { upload } from "./upload";
 import { anchorage, clearBearing, type Berth, type Rig, type VesselEntry } from "./roads";
 import * as G from "./shaders";
 import { buildTown, type Godown, type GodownSpot, type Pane } from "./town";
@@ -181,7 +182,6 @@ const FLAGS = [
   { x: 1.05, y: 10.2, width: 1.35, field: BLUE, device: WHITE, pattern: 1 },
 ];
 
-/** Builds the picture and starts drawing it. Rejects when the browser cannot show it. */
 /** Waits until the graphics card has drawn everything it was given, without holding up the page. */
 async function drawn(gl: WebGL2RenderingContext) {
   const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -192,6 +192,7 @@ async function drawn(gl: WebGL2RenderingContext) {
   gl.deleteSync(fence);
 }
 
+/** Builds the picture and starts drawing it. Rejects when the browser cannot show it. */
 export async function createHarbour(options: HarbourOptions) {
   const { frame, plate, furnish, startsInRoom, entries, godowns, hour, still, onLost } = options;
   const canvas = document.createElement("canvas");
@@ -898,7 +899,8 @@ export async function createHarbour(options: HarbourOptions) {
     made.resize(width, height, pixels.ratio());
     made.setHour(hourShown);
     made.stand(1, 0, 0);
-    await made.prepare();
+    await made.prepare(scene, camera);
+    await upload(renderer, scene);
     // The window and the hour may both have changed while the room got ready.
     made.resize(width, height, pixels.ratio());
     made.setHour(hourShown);
@@ -917,8 +919,10 @@ export async function createHarbour(options: HarbourOptions) {
       return false;
     },
   );
-  await Promise.all([renderer.compileAsync(scene, camera), startsInRoom && furnished]);
-  if (!room) {
+  // Through the window the harbour is drawn for the room, which compiles its own copy of the materials.
+  const inRoom = startsInRoom && (await furnished);
+  if (!inRoom) {
+    await renderer.compileAsync(scene, camera);
     travel.at = 1;
   }
   pointCamera();
@@ -939,6 +943,10 @@ export async function createHarbour(options: HarbourOptions) {
   watcher.observe(frame);
   watcher.observe(plate);
   renderer.setAnimationLoop(draw);
+  if (inRoom) {
+    // Ready for when the visitor leaves the room.
+    void renderer.compileAsync(scene, camera);
+  }
 
   return {
     vessels,

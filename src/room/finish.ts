@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { upload } from "@/harbour/upload";
 
 /** Where the spyglass is held, in canvas pixels, and how far it is open from 0 to 1. */
 export type Spyglass = { x: number; y: number; open: number };
@@ -218,16 +219,25 @@ export function createFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       run(finish, null);
       renderer.autoClear = autoClear;
     },
-    /** Compiles the room's materials for the target they are drawn to, so the first frame does not stall. */
-    async prepare() {
-      renderer.setRenderTarget(lit);
-      const ready = renderer.compileAsync(scene, camera);
-      renderer.setRenderTarget(null);
-      const passes = [bright, down, up, finish].map((material) => {
+    /** Compiles every material for the target it is drawn to, so the first frame does not stall. */
+    async prepare(harbour: THREE.Scene, from: THREE.Camera) {
+      const compile = (to: THREE.WebGLRenderTarget | null, what: THREE.Scene, eye: THREE.Camera) => {
+        renderer.setRenderTarget(to);
+        const ready = renderer.compileAsync(what, eye);
+        renderer.setRenderTarget(null);
+        return ready;
+      };
+      const compilePass = (material: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) => {
         quad.material = material;
-        return renderer.compileAsync(flat, flatCamera);
-      });
-      await Promise.all([ready, ...passes]);
+        return compile(to, flat, flatCamera);
+      };
+      await Promise.all([
+        compile(view, harbour, from),
+        compile(lit, scene, camera),
+        ...[bright, down, up].map((material) => compilePass(material, glow[0])),
+        compilePass(finish, null),
+      ]);
+      await upload(renderer, scene);
     },
     dispose() {
       for (const t of [view, spy, lit, ...glow]) {
