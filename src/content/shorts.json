@@ -55,5 +55,15 @@
     "title": "Groundcrew",
     "line": "Robot uptime for Southeast Asia: the repair layer between robots and buildings.",
     "href": "https://groundcrewrobotics.com"
+  },
+  {
+    "slug": "crate",
+    "title": "Crate",
+    "line": "My own music player: it plays my library from my own server at home."
+  },
+  {
+    "slug": "dayline",
+    "title": "Dayline",
+    "line": "Everything I follow, in one line. Whoever needs an answer goes first."
   }
 ]
