@@ -1,5 +1,6 @@
 {
  "films": {
+  "oldboy": null,
   "3-2016": {"url": "https://m.media-amazon.com/images/M/MV5BNTA4ODYyNDMtOTVkNy00MDdiLWE2NWUtZDQ5NTEwYzNlNzdkXkEyXkFqcGc@._V1_UX480_.jpg", "page": "https://www.imdb.com/title/tt4922804/"},
   "10-cloverfield-lane-2016": {
    "url": "https://m.media-amazon.com/images/M/MV5BMjEzMjczOTIxMV5BMl5BanBnXkFtZTgwOTUwMjI3NzE@._V1_UX480_.jpg",
@@ -73,7 +74,7 @@
    "url": "https://m.media-amazon.com/images/M/MV5BMTA1ODUzMDA3NzFeQTJeQWpwZ15BbWU3MDgxMTYxNTk@._V1_UX480_.jpg",
    "page": "https://www.imdb.com/title/tt2194499/"
   },
-  "act-of-valour-2012": {
+  "act-of-valor-2012": {
    "url": "https://upload.wikimedia.org/wikipedia/en/4/44/Act_of_Valor_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
    "page": "https://en.wikipedia.org/wiki/Act_of_Valor"
   },
@@ -825,7 +826,7 @@
    "url": "https://m.media-amazon.com/images/M/MV5BZjQ0YTU4OTQtMTU3Zi00OTdlLTkzN2EtZjlmOTZhNjIwN2VkXkEyXkFqcGc@._V1_UX480_.jpg",
    "page": "https://www.imdb.com/title/tt5022702/"
   },
-  "i-land-2019": {
+  "the-i-land-2019": {
    "url": "https://static.tvmaze.com/uploads/images/original_untouched/262/655897.jpg",
    "page": "https://www.tvmaze.com/shows/48801/i-land"
   },
@@ -1737,7 +1738,7 @@
    "url": "https://m.media-amazon.com/images/M/MV5BMTEzOTY5ODA2MDReQTJeQWpwZ15BbWU4MDI5NDkyMTYz._V1_UX480_.jpg",
    "page": "https://www.imdb.com/title/tt5968274/"
   },
-  "the-apprentice-one-championship-2021": {
+  "the-apprentice-one-championship-edition-2021": {
    "url": "https://static.tvmaze.com/uploads/images/original_untouched/395/989418.jpg",
    "page": "https://www.tvmaze.com/shows/60449/the-apprentice-one-championship-edition"
   },
@@ -2439,7 +2440,7 @@
    "url": "https://is1-ssl.mzstatic.com/image/thumb/Publication6/v4/cd/f8/77/cdf87742-d385-dae4-c056-4feab117b433/9780449818459.jpg/600x600bb.jpg",
    "page": "https://books.apple.com/us/book/incinerator/id733503321?uo=4"
   },
-  "indepdent-study-series": {
+  "independent-study-series": {
    "url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/af/08/21/af082157-156a-5865-537d-37490ae4f7bb/9780544151529.jpg/600x600bb.jpg",
    "page": "https://books.apple.com/us/book/independent-study/id1602736728?uo=4"
   },
@@ -2475,7 +2476,7 @@
    "url": "https://covers.openlibrary.org/b/id/7975986-L.jpg",
    "page": "https://openlibrary.org/works/OL16540192W"
   },
-  "the-hand-you-are-dealt": {
+  "the-hand-you-re-dealt": {
    "url": "https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/ef/f3/94/eff39406-85ad-13fa-f0c5-21159b1571ad/9781416964742.jpg/600x600bb.jpg",
    "page": "https://books.apple.com/us/book/the-hand-youre-dealt/id381682738?uo=4"
   },
@@ -2513,7 +2514,8 @@
   }
  },
  "games": {
-  "autochess": {
+  "cambria": null,
+  "auto-chess": {
    "url": "https://m.media-amazon.com/images/M/MV5BY2NhZjE1YmYtNmUyMi00YjRkLThmODgtMmE4MDlmYTRiMzQwXkEyXkFqcGc@._V1_UX480_.jpg",
    "page": "https://www.imdb.com/title/tt37808098/"
   },
@@ -2529,7 +2531,7 @@
    "url": "https://m.media-amazon.com/images/M/MV5BNTVjNThmOWQtODk1Mi00NmIyLWFkOGUtN2I1MDg3MGJjOWY2XkEyXkFqcGc@._V1_UX480_.jpg",
    "page": "https://www.imdb.com/title/tt5807606/"
   },
-  "detroit-becomes-human": {
+  "detroit-become-human": {
    "url": "https://upload.wikimedia.org/wikipedia/en/e/ee/Detroit_Become_Human.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
    "page": "https://en.wikipedia.org/wiki/Detroit%3A_Become_Human"
   },
@@ -2593,7 +2595,7 @@
    "url": "https://m.media-amazon.com/images/M/MV5BZjBiZThkOTMtYWU5My00ZDg2LWI1NzktN2Q3MDMwODUwOTZkXkEyXkFqcGc@._V1_UX480_.jpg",
    "page": "https://www.imdb.com/title/tt0217733/"
   },
-  "rainbow-6-siege": {
+  "rainbow-six-siege": {
    "url": "https://upload.wikimedia.org/wikipedia/en/4/47/Tom_Clancy%27s_Rainbow_Six_Siege_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
    "page": "https://en.wikipedia.org/wiki/Tom_Clancy%27s_Rainbow_Six_Siege"
   },
@@ -2739,7 +2741,7 @@
    "url": "https://cf.geekdo-images.com/crZpafHHxItU5EWPCgNbPA__itemrep/img/iU41KJmhBxq_w0yCK9-IYC1N-hw=/fit-in/246x300/filters:strip_icc()/pic3962955.jpg",
    "page": "https://boardgamegeek.com/boardgame/216734"
   },
-  "diplomancy": {
+  "diplomacy": {
    "url": "https://cf.geekdo-images.com/CGJihifkrZSqW40zElgXkQ__itemrep/img/_dNaGO1i21OAbqm74ng6LkhOG8o=/fit-in/246x300/filters:strip_icc()/pic7376874.jpg",
    "page": "https://boardgamegeek.com/boardgame/483"
   },
@@ -2771,7 +2773,7 @@
    "url": "https://cf.geekdo-images.com/OU26qQZoHJodxSFKiR5IzA__itemrep/img/dtguSaNPQjrAA3fbRJ_S5o8czAU=/fit-in/246x300/filters:strip_icc()/pic1528722.jpg",
    "page": "https://boardgamegeek.com/boardgame/136063"
   },
-  "fox-in-the-forest": {
+  "the-fox-in-the-forest": {
    "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic3442745.png?v=1578609233",
    "page": "https://www.boardgamebliss.com/products/the-fox-in-the-forest"
   },
@@ -2799,7 +2801,7 @@
    "url": "https://cf.geekdo-images.com/fQe85tsBZoH6ibPnm1k1UA__itemrep/img/SdQ5at_SaQCPbs1QES2KfeUKqaQ=/fit-in/246x300/filters:strip_icc()/pic791151.jpg",
    "page": "https://boardgamegeek.com/boardgame/2655"
   },
-  "i-am-the-boss": {
+  "i-m-the-boss": {
    "url": "https://cf.geekdo-images.com/BwLVB048K-u7s_VfRZZibQ__itemrep/img/2B16dKJol_aZMAeOGZogom6j-OE=/fit-in/246x300/filters:strip_icc()/pic7810845.png",
    "page": "https://boardgamegeek.com/boardgame/115"
   },
