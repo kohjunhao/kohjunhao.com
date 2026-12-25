@@ -13,6 +13,7 @@ description: Check that kohjunhao.com works end to end after a change, with the 
 ## What to look at
 
 - The front page at 10:00 and at 21:30. Drag the slider at the bottom right (top right on a phone and on inner pages) to change the hour.
+- The first second of the front page, with an empty cache. A still of the room shows at once, and the 3D room fades in over it without a jump. If you changed the room, run `scripts/build-room-stills.mjs` first.
 - The room: hover the desk and the shelves for captions, click the ledger to fly through the window to the log, press Escape to fly back, and click the desk clock to swap day and night.
 - Open `/contact` first, then press Escape. The room loads last there, and the front page must still arrive in it.
 - Click Rain. Drops run down the panes in the room, and rain falls over the harbour on `/log`.
@@ -26,6 +27,7 @@ description: Check that kohjunhao.com works end to end after a change, with the 
 
 ## Traps
 
+- `next start` only serves the public files that were there when it started. Restart it after you add one.
 - The picture takes a few seconds to load in development. Wait for `.frame canvas` before a screenshot, then a few seconds more while the day runs on to the real hour.
 - `html.live` is the switch between the two layouts. If it is missing, you are looking at the plain page.
 - On a phone, sheets cover the key. Go back with Close before you pick another section.

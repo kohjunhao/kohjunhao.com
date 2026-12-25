@@ -3,10 +3,10 @@ import type { Spyglass } from "@/room/finish";
 import type { Rect, Room } from "@/room/room";
 import { buildFleet, type RigModel } from "./fleet";
 import { governor } from "./governor";
-import { groundY } from "./ground";
+import { groundY, shoreAt } from "./ground";
 import { lightHour, lightUniforms, moonPhase } from "./light";
 import { clamp, seeded, smooth } from "./random";
-import { anchorage, type Berth, type Rig, type VesselEntry } from "./roads";
+import { anchorage, clearBearing, type Berth, type Rig, type VesselEntry } from "./roads";
 import * as G from "./shaders";
 import { buildTown, type Godown, type GodownSpot, type Pane } from "./town";
 
@@ -50,10 +50,14 @@ const TAN = Math.tan((FOV * Math.PI) / 360);
 
 // The cut-out trees fade as the camera leaves the hill, between these depths.
 const HILL_FADE = [-4, -22] as const;
+const ROOFTOPS = 21;
+/** How far back from the water the first houses stand. */
+const TOWN_SETBACK = 7;
 const STAFF_GONE = -34;
 
 const PRINT_S = 2.6;
 // The plate prints a few hours early, then the day runs on to the real hour.
+const FENCE_POLL_MS = 30;
 const RUN_S = 3.4;
 const RUN_HOURS = 3.4;
 
@@ -178,6 +182,16 @@ const FLAGS = [
 ];
 
 /** Builds the picture and starts drawing it. Rejects when the browser cannot show it. */
+/** Waits until the graphics card has drawn everything it was given, without holding up the page. */
+async function drawn(gl: WebGL2RenderingContext) {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  while (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED && !gl.isContextLost()) {
+    await new Promise((next) => setTimeout(next, FENCE_POLL_MS));
+  }
+  gl.deleteSync(fence);
+}
+
 export async function createHarbour(options: HarbourOptions) {
   const { frame, plate, furnish, startsInRoom, entries, godowns, hour, still, onLost } = options;
   const canvas = document.createElement("canvas");
@@ -186,6 +200,8 @@ export async function createHarbour(options: HarbourOptions) {
   // Inks are mixed as printed colours, which are already in screen space.
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
+  // Asking for errors makes the page wait for every shader in turn, which froze a first visit for seconds.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1.6, 1, 9000);
   const pixels = governor(window.devicePixelRatio || 1);
@@ -205,7 +221,7 @@ export async function createHarbour(options: HarbourOptions) {
     ...light,
     uTime: { value: 40 },
     uDpr: { value: 1 },
-    uCut: { value: 0 },
+    uCut: { value: startsInRoom ? 1 : 0 },
     uRes: { value: new THREE.Vector2(1, 1) },
     uNoise: { value: noise },
     uEye: { value: camera.position },
@@ -592,9 +608,13 @@ export async function createHarbour(options: HarbourOptions) {
       case "entry": {
         const v = vessels[view.index];
         const away = Math.max(v.height * 2.05, v.length * (v.entry.wrecked ? 1.75 : 1.2), 14) * (isWide() ? 1 : 1.75);
-        const side = v.x > 0 ? -0.35 : 0.35;
+        const side = clearBearing(v, vessels.filter((o) => o !== v), away);
+        const [x, z] = [v.x + Math.sin(side) * away, v.z + Math.cos(side) * away];
+        // A vessel close to the shore is looked at from over the roofs of the town.
+        const water = (shoreAt(x) + TOWN_SETBACK - v.z) / (z - v.z);
+        const overRoofs = water > 0 && water < 1 ? ROOFTOPS / water : 0;
         return {
-          eye: v3(v.x + Math.sin(side) * away, v.height * 0.42 + 4, v.z + Math.cos(side) * away),
+          eye: v3(x, Math.max(v.height * 0.42 + 4, overRoofs), z),
           aim: v3(v.x, v.height * 0.43, v.z),
         };
       }
@@ -650,8 +670,10 @@ export async function createHarbour(options: HarbourOptions) {
     wake();
   }
 
-  let run = still ? RUN_S : 0;
-  let hourShown = still ? hour : (hour + 24 - RUN_HOURS) % 24;
+  // The front page opens on a picture of the room at this hour, so the day stands still there.
+  const starts = still || startsInRoom;
+  let run = starts ? RUN_S : 0;
+  let hourShown = starts ? hour : (hour + 24 - RUN_HOURS) % 24;
   let hourGoal = hour;
   function relight() {
     lightHour(light, hourShown, isNarrow());
@@ -748,7 +770,7 @@ export async function createHarbour(options: HarbourOptions) {
   const hotCode = () => (hot >= 0 && hot === hero ? HERO_OFFSET + hot : hot);
 
   let last = 0;
-  let printed = 0;
+  let printed = startsInRoom ? PRINT_S : 0;
   let awakeAt = performance.now();
   let skip = false;
   // Waits for the start of a frame, because a change of size wipes the canvas.
@@ -899,6 +921,9 @@ export async function createHarbour(options: HarbourOptions) {
   if (!room) {
     travel.at = 1;
   }
+  pointCamera();
+  paint(0);
+  await drawn(renderer.getContext() as WebGL2RenderingContext);
   frame.prepend(canvas);
 
   const watcher = new ResizeObserver(() => {

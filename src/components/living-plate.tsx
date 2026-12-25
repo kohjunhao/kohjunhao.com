@@ -10,6 +10,7 @@ import {
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
+  type WheelEvent,
 } from "react";
 import type { Harbour, View } from "@/harbour/harbour";
 import type { VesselEntry } from "@/harbour/roads";
@@ -39,6 +40,15 @@ const A_GOOD_RAIN = 0.85;
 const WHEEL_TO_WINDOW = 1100;
 const DRAG_TO_WINDOW = 260;
 const LINE_PX = 16;
+/** How far the wheel turns, or a finger drags, to go back out of a page. One notch of a wheel is not enough. */
+const WHEEL_BACK = 220;
+const ONE_NOTCH = 120;
+const DRAG_BACK = 90;
+/** How near the window that puts the visitor. */
+const BACK_AT_WINDOW = 0.7;
+/** A pause this long ends one turn of the wheel and starts another. */
+const WHEEL_REST_MS = 180;
+const WHEEL_FORGET_MS = 1200;
 /** The spyglass and its brass, which captions keep clear of. */
 const SPYGLASS_REACH = 110;
 
@@ -59,6 +69,17 @@ type Props = {
 };
 
 const root = () => document.documentElement;
+const wheelPixels = (e: WheelEvent) => e.deltaY * (e.deltaMode === 1 ? LINE_PX : 1);
+
+/** Whether anything from here up to the edge of the picture can still scroll up. */
+function scrolledDown(from: EventTarget, edge: Element) {
+  for (let el = from instanceof Element ? from : null; el && el !== edge; el = el.parentElement) {
+    if (el.scrollTop > 0) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /** How many pixels of the plate the open sheet covers, from the right and from the bottom. */
 function coverOf(plate: HTMLElement, sheet: HTMLElement | null) {
@@ -108,7 +129,11 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
   const [audible, setAudible] = useState(false);
   const sound = useRef<Sound | null>(null);
   const leaning = useRef(0);
-  const dragFrom = useRef<number | null>(null);
+  const dragFrom = useRef<{ id: number; y: number } | null>(null);
+  // How far the visitor has pulled back out of the open page, from 0 to 1. `free` is false while a turn of
+  // the wheel is still running that started further down a list or has already gone back once.
+  const pull = useRef({ at: 0, by: 0, free: true, down: false });
+  const backAt = useRef(0);
   // Set while the page itself moves the focus, so that no caption opens before the camera arrives.
   const returning = useRef(false);
   const before = useRef(pathname);
@@ -161,7 +186,7 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
           startsInRoom,
           furnish: async (renderer, small) => {
             const { createRoom } = await import("@/room/room");
-            return createRoom({ ...room, renderer, small, still, dark: startsInRoom && !still, entries: vessels });
+            return createRoom({ ...room, renderer, small, still, entries: vessels });
           },
           entries: vessels,
           godowns,
@@ -271,8 +296,9 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
     const target = spotFor(pathname);
     const view = viewFor(target, vessels);
     const box = plate.current;
-    leaning.current = 0;
-    harbour.lean(0);
+    leaning.current = view.name === "home" ? backAt.current : 0;
+    backAt.current = 0;
+    harbour.lean(leaning.current);
     harbour.sail(view, () => coverOf(box, side.current?.querySelector<HTMLElement>(".sheet") ?? null));
     harbour.setHot(view.name === "entry" ? view.index : -1);
     caption.current?.classList.remove("on");
@@ -443,14 +469,59 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
     harbour.lean(much);
   }
 
+  /** Scrolling up past the top of a page goes back: from an entry to the log, from the log to the window. */
+  function pullBack(by: number) {
+    const p = pull.current;
+    p.by = by > 0 && p.free ? p.by + by : 0;
+    if (p.by < 1) {
+      return;
+    }
+    p.by = 0;
+    p.free = false;
+    backAt.current = spot.at === "entry" ? 0 : BACK_AT_WINDOW;
+    router.push(spot.at === "entry" ? "/log" : "/", { scroll: false });
+  }
+
+  function onWheel(e: WheelEvent<HTMLElement>) {
+    const p = pull.current;
+    const rest = e.timeStamp - p.at;
+    p.at = e.timeStamp;
+    if (!open) {
+      p.free ||= rest > WHEEL_REST_MS;
+      if (p.free) {
+        leanIn(wheelPixels(e) / WHEEL_TO_WINDOW);
+      }
+      return;
+    }
+    const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (!harbour || e.ctrlKey || sideways) {
+      return;
+    }
+    // The browser may have scrolled the list already, so a list that was down a moment ago counts too.
+    const down = scrolledDown(e.target, e.currentTarget);
+    if (rest > WHEEL_FORGET_MS) {
+      p.by = 0;
+    }
+    if (rest > WHEEL_REST_MS) {
+      p.free = !down && !p.down;
+    }
+    p.down = down;
+    pullBack(Math.min(-wheelPixels(e), ONE_NOTCH) / WHEEL_BACK);
+  }
+
   function onPictureMove(e: PointerEvent<HTMLDivElement>) {
     if (!harbour) {
       return;
     }
     if (e.pointerType === "touch") {
-      if (dragFrom.current !== null) {
-        leanIn((dragFrom.current - e.clientY) / DRAG_TO_WINDOW);
-        dragFrom.current = e.clientY;
+      if (dragFrom.current?.id === e.pointerId) {
+        const up = dragFrom.current.y - e.clientY;
+        if (open) {
+          pullBack(-up / DRAG_BACK);
+        } else {
+          leanIn(up / DRAG_TO_WINDOW);
+        }
+        dragFrom.current.y = e.clientY;
       }
       return;
     }
@@ -587,16 +658,18 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
         </div>
       </header>
 
-      <main ref={plate} className="print">
+      <main ref={plate} className="print" onWheel={onWheel}>
         <div
           ref={frame}
           className="frame"
           onPointerMove={onPictureMove}
           onPointerLeave={onPictureLeave}
           onPointerDown={(e) => {
-            dragFrom.current = e.pointerType === "touch" ? e.clientY : null;
+            // A second finger makes it a pinch, so nothing is dragged any more.
+            const drags = e.pointerType === "touch" && e.isPrimary;
+            dragFrom.current = drags ? { id: e.pointerId, y: e.clientY } : null;
+            pull.current = { at: 0, by: 0, free: true, down: false };
           }}
-          onWheel={(e) => leanIn((e.deltaY * (e.deltaMode === 1 ? LINE_PX : 1)) / WHEEL_TO_WINDOW)}
           onClick={onPictureClick}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- two pre-sized WebP files; the optimiser would only re-encode them */}

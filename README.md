@@ -79,6 +79,8 @@ runs, in order:
 
 Also:
 
+- `scripts/build-room-stills.mjs`: photographs the 3D room into `public/room/first-*.webp`, by day and by
+  night. The front page shows them until the room has been drawn, so run it again when the room changes.
 - `scripts/build-plate.mjs data/raw/singapore-1828.jpg` crops and levels the raw scan of the
   engraving into `public/plate/` at two widths, and renders the dusk plate for the share card.
 - `scripts/build-cutouts.py` cuts the trees out of the same scan into `public/harbour/`.

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { smooth } from "@/harbour/random";
-import { desk, MATCH, type RoomEntry, type RoomEssay, type Thing } from "./desk";
+import { desk, type RoomEntry, type RoomEssay, type Thing } from "./desk";
 import { createFinish, type Shot } from "./finish";
 import { glassUniforms, openAir } from "./glass";
 import { joinery, OPENING, woods } from "./joinery";
@@ -26,8 +26,6 @@ type RoomOptions = RoomContents & {
   entries: RoomEntry[];
   still: boolean;
   small: boolean;
-  /** The room starts dark, and a match lights the lamp. */
-  dark: boolean;
 };
 
 /** What the harbour knows of the picture that the room needs to paint it. */
@@ -44,8 +42,6 @@ const NARROW = 0.9;
 /** Ends the walk a little past the point where the opening fills the screen. */
 const PAST_FULL = 0.84;
 const OPEN_ANGLE = 1.95;
-/** What little can be seen before the match is struck. */
-const UNLIT = 0.045;
 /** How much of the sun the rain clouds take. */
 const OVERCAST = 0.82;
 const LIFT = 0.016;
@@ -83,7 +79,7 @@ function dustMotes() {
 
 /** The front page: a desk and two bookcases round a window. The harbour is drawn first, and shows through the opening. */
 export async function createRoom(options: RoomOptions) {
-  const { renderer, still, small, dark, companies, books, entries } = options;
+  const { renderer, still, small, companies, books, entries } = options;
   const font = getComputedStyle(document.documentElement).getPropertyValue("--font-text") || "Georgia, serif";
   await document.fonts.load(`20px ${font}`).catch(() => {});
 
@@ -136,7 +132,6 @@ export async function createRoom(options: RoomOptions) {
   let lampStrength = 1;
   let day = 1;
   let rain = 0;
-  let since = dark ? 0 : Infinity;
   const full = { sun: 0, air: 0, sky: 0, around: 0 };
   let shadowsStale = true;
   let swing = -1;
@@ -165,15 +160,11 @@ export async function createRoom(options: RoomOptions) {
     light();
   }
 
-  const caught = () => smooth(MATCH.reaches, MATCH.caught, since);
-
-  /** Lets the daylight and the shine of things up once the lamp has caught. */
   function light() {
-    const k = UNLIT + (1 - UNLIT) * smooth(MATCH.reaches, MATCH.caught + 1.1, since);
-    sun.intensity = full.sun * k * (1 - OVERCAST * rain);
-    air.intensity = full.air * k;
-    sky.intensity = full.sky * k;
-    scene.environmentIntensity = full.around * k;
+    sun.intensity = full.sun * (1 - OVERCAST * rain);
+    air.intensity = full.air;
+    sky.intensity = full.sky;
+    scene.environmentIntensity = full.around;
   }
 
   /** Stands the camera between the desk, at 0, and the open window, at 1. */
@@ -289,11 +280,6 @@ export async function createRoom(options: RoomOptions) {
   }
 
   function render(dt: number, seconds: number, outlook: Outlook) {
-    if (since < Infinity) {
-      since = since > MATCH.caught + 1.5 ? Infinity : since + dt;
-      table.match.burn(since, camera);
-      light();
-    }
     lift(dt);
     if (shelved.update(dt, still)) {
       shadowsStale = true;
@@ -301,14 +287,14 @@ export async function createRoom(options: RoomOptions) {
     if (!still) {
       dust.drift(seconds);
     }
-    table.lamp.burn(lampStrength * caught(), caught(), still ? 0 : seconds, camera);
+    table.lamp.burn(lampStrength, still ? 0 : seconds, camera);
     if (rain !== outlook.rain) {
       rain = outlook.rain;
       light();
     }
     glass.uSeconds.value = seconds;
     glass.uRain.value = rain;
-    glass.uLamp.value = lampStrength * caught();
+    glass.uLamp.value = lampStrength;
     glass.uNight.value = 1 - day;
     renderer.shadowMap.needsUpdate = shadowsStale;
     shadowsStale = false;
@@ -334,7 +320,7 @@ export async function createRoom(options: RoomOptions) {
     /** Compiles the materials, so the first frame does not stall. */
     prepare: finish.prepare,
     /** How brightly the lamp burns, 0 to 1. */
-    lamp: () => lampStrength * caught(),
+    lamp: () => lampStrength,
     dispose() {
       shelved.dispose();
       surroundings.dispose();

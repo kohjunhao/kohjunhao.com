@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { smooth } from "@/harbour/random";
 import { OPENING, type Woods } from "./joinery";
 import { board, drawn, GLOW, luminance, solid, wrap, type Parts } from "./parts";
 
@@ -323,54 +322,14 @@ async function oilLamp(small: boolean) {
     body,
     objects: [body, flame, halo, chimney, near, wide, wide.target, pool],
     /** `strength` is 1 at night. */
-    burn(strength: number, caught: number, seconds: number, camera: THREE.Camera) {
+    burn(strength: number, seconds: number, camera: THREE.Camera) {
       const flicker = 1 + 0.05 * Math.sin(seconds * 7.1) * Math.sin(seconds * 2.3) + 0.03 * Math.sin(seconds * 13.7);
       time.value = seconds;
-      on.value = (0.55 + 0.45 * strength) * caught;
+      on.value = 0.55 + 0.45 * strength;
       lit.value = strength * flicker;
       near.intensity = 0.95 * strength * flicker + 0.03;
       wide.intensity = 4.7 * strength * flicker;
       pool.material.opacity = 0.5 * strength * flicker;
-      flame.quaternion.copy(camera.quaternion);
-      halo.quaternion.copy(camera.quaternion);
-    },
-  };
-}
-
-/** When the lamp is lit, in seconds after the room first shows. */
-export const MATCH = { struck: 0.35, reaches: 1.3, caught: 2, out: 1.9 };
-const STRUCK_AT = new THREE.Vector3(0.66, 0.13, 0.5);
-const WICK = new THREE.Vector3(LAMP_X + 0.012, FLAME_Y - 0.004, LAMP_Z + 0.03);
-
-/** The match that lights the lamp when a visitor comes in. */
-function match() {
-  const on = { value: 0 };
-  const time = { value: 0 };
-  const flame = glow([0.13, 0.18], FLAME, { t: time, on }, 8);
-  const halo = glow([0.7, 0.7], HALO, { on }, 8);
-  const stick = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.0011, 0.0011, 0.055, 6).translate(0, -0.0275, 0).rotateZ(0.9),
-    plain(0xb98a55),
-  );
-  const light = new THREE.PointLight(0xff8a30, 0, 2.4, 1.6);
-  const held = new THREE.Group();
-  held.add(flame, halo, stick, light);
-  held.visible = false;
-  return {
-    object: held,
-    burn(since: number, camera: THREE.Camera) {
-      held.visible = since > MATCH.struck && since < MATCH.out;
-      if (!held.visible) {
-        return;
-      }
-      const way = smooth(MATCH.struck + 0.15, MATCH.reaches, since);
-      held.position.lerpVectors(STRUCK_AT, WICK, way);
-      held.position.y += Math.sin(way * Math.PI) * 0.06;
-      const flare = 1 + 1.6 * Math.exp(-(since - MATCH.struck) * 9);
-      const life = smooth(MATCH.struck, MATCH.struck + 0.08, since) * (1 - smooth(MATCH.out - 0.3, MATCH.out, since));
-      on.value = flare * life * (0.94 + 0.06 * Math.sin(since * 31));
-      time.value = since * 2.2;
-      light.intensity = 0.55 * on.value;
       flame.quaternion.copy(camera.quaternion);
       halo.quaternion.copy(camera.quaternion);
     },
@@ -405,8 +364,7 @@ export async function desk({ walnut, brass }: Woods, contents: Contents, small: 
     model("plant"),
     whale ? model("whale") : null,
   ]);
-  const lucifer = match();
-  const objects: THREE.Object3D[] = [...lamp.objects, lucifer.object, clock, plant];
+  const objects: THREE.Object3D[] = [...lamp.objects, clock, plant];
   const things: Thing[] = [];
   const thing = (object: THREE.Object3D, over: string, title: string, href: string | null) => {
     objects.push(object);
@@ -468,5 +426,5 @@ export async function desk({ walnut, brass }: Woods, contents: Contents, small: 
       [LAMP_X, LAMP_Z, 0.2, 0.2],
     ]),
   );
-  return { objects, things, lamp, match: lucifer, plant, showHour: face.show };
+  return { objects, things, lamp, plant, showHour: face.show };
 }

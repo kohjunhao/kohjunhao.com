@@ -223,7 +223,11 @@ export function createFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       renderer.setRenderTarget(lit);
       const ready = renderer.compileAsync(scene, camera);
       renderer.setRenderTarget(null);
-      await ready;
+      const passes = [bright, down, up, finish].map((material) => {
+        quad.material = material;
+        return renderer.compileAsync(flat, flatCamera);
+      });
+      await Promise.all([ready, ...passes]);
     },
     dispose() {
       for (const t of [view, spy, lit, ...glow]) {

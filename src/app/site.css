@@ -732,6 +732,7 @@ h2 {
     inset: 0;
     border: 0;
     background: none;
+    touch-action: pinch-zoom;
   }
   /* The cream mount round the picture. The page closes it in, from --in 0 to 1, as the camera leaves the room. */
   .live .mount {
@@ -750,8 +751,28 @@ h2 {
   .live .indoors .mount {
     --in: 0;
   }
+  /* A picture of the room, which shows at once and stays until the 3D room has been drawn over it. */
   .live .indoors .frame {
-    touch-action: none;
+    background: #15100b url("/room/first-day.webp") center / auto 100% no-repeat;
+  }
+  .live.night .indoors .frame {
+    background-image: url("/room/first-night.webp");
+  }
+  @media (min-aspect-ratio: 23 / 10) {
+    .live .indoors .frame {
+      background-image: url("/room/first-day-wide.webp");
+    }
+    .live.night .indoors .frame {
+      background-image: url("/room/first-night-wide.webp");
+    }
+  }
+  @media (max-aspect-ratio: 9 / 10) {
+    .live .indoors .frame {
+      background-image: url("/room/first-day-tall.webp");
+    }
+    .live.night .indoors .frame {
+      background-image: url("/room/first-night-tall.webp");
+    }
   }
   .toggles {
     display: flex;
