@@ -1,6 +1,7 @@
 import * as THREE from "three";
 
-const nextTurn = () => new Promise<void>((next) => setTimeout(next, 0));
+/** Lets the page answer before the next piece of work. */
+export const nextTurn = () => new Promise<void>((next) => setTimeout(next, 0));
 
 /** Hands a scene's textures to the graphics card one at a time, so that the page can answer in between. */
 export async function upload(renderer: THREE.WebGLRenderer, scene: THREE.Object3D) {

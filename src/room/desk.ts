@@ -46,6 +46,16 @@ async function model(name: string) {
   return scene;
 }
 
+/** Asks for the furniture, which is most of what the room downloads. */
+export function orderFurniture() {
+  const furniture = { lamp: model("lamp"), clock: model("clock"), plant: model("plant"), whale: model("whale") };
+  // Whoever builds the room hears of a failure. Until then it must not count as unhandled.
+  Object.values(furniture).forEach((piece) => piece.catch(() => {}));
+  return furniture;
+}
+
+export type Furniture = ReturnType<typeof orderFurniture>;
+
 function paper(map: THREE.Texture) {
   return new THREE.MeshStandardMaterial({ map, roughness: 0.9 });
 }
@@ -255,8 +265,8 @@ function glow(size: [number, number], fragmentShader: string, uniforms: Record<s
   return mesh;
 }
 
-async function oilLamp(small: boolean) {
-  const body = await model("lamp");
+async function oilLamp(ordered: Furniture["lamp"], small: boolean) {
+  const body = await ordered;
   body.scale.setScalar(0.62);
   body.position.set(LAMP_X, 0, LAMP_Z);
   body.traverse((o) => {
@@ -356,13 +366,13 @@ function contactShades(spots: number[][]) {
 
 const SILL_TOP = OPENING.bottom + 0.009;
 
-export async function desk({ walnut, brass }: Woods, contents: Contents, small: boolean) {
+export async function desk({ walnut, brass }: Woods, contents: Contents, furniture: Furniture, small: boolean) {
   const { entries, essays, whale, name, role, font } = contents;
   const [lamp, clock, plant, statue] = await Promise.all([
-    oilLamp(small),
-    model("clock"),
-    model("plant"),
-    whale ? model("whale") : null,
+    oilLamp(furniture.lamp, small),
+    furniture.clock,
+    furniture.plant,
+    whale ? furniture.whale : null,
   ]);
   const objects: THREE.Object3D[] = [...lamp.objects, clock, plant];
   const things: Thing[] = [];

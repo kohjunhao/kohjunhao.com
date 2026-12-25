@@ -1,11 +1,14 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { smooth } from "@/harbour/random";
-import { desk, type RoomEntry, type RoomEssay, type Thing } from "./desk";
+import { nextTurn } from "@/harbour/upload";
+import { desk, type Furniture, type RoomEntry, type RoomEssay, type Thing } from "./desk";
 import { createFinish, type Shot } from "./finish";
 import { glassUniforms, openAir } from "./glass";
 import { joinery, OPENING, woods } from "./joinery";
 import { volumes, type RoomBook, type RoomCompany } from "./volumes";
+
+export { orderFurniture } from "./desk";
 
 export type RoomContents = {
   name: string;
@@ -23,6 +26,7 @@ export type Find = { over: string; title: string; href: string | null; x: number
 
 type RoomOptions = RoomContents & {
   renderer: THREE.WebGLRenderer;
+  furniture: Furniture;
   entries: RoomEntry[];
   still: boolean;
   small: boolean;
@@ -79,7 +83,7 @@ function dustMotes() {
 
 /** The front page: a desk and two bookcases round a window. The harbour is drawn first, and shows through the opening. */
 export async function createRoom(options: RoomOptions) {
-  const { renderer, still, small, companies, books, entries } = options;
+  const { renderer, furniture, still, small, companies, books, entries } = options;
   const font = getComputedStyle(document.documentElement).getPropertyValue("--font-text") || "Georgia, serif";
   await document.fonts.load(`20px ${font}`).catch(() => {});
 
@@ -89,7 +93,15 @@ export async function createRoom(options: RoomOptions) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1.6, 0.1, 30);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const surroundings = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  const studio = new RoomEnvironment();
+  const swatch = new THREE.WebGLRenderTarget(1, 1);
+  renderer.setRenderTarget(swatch);
+  const studioReady = renderer.compileAsync(studio, camera);
+  renderer.setRenderTarget(null);
+  await studioReady;
+  swatch.dispose();
+  const surroundings = pmrem.fromScene(studio, 0.04);
+  studio.dispose();
   pmrem.dispose();
   scene.environment = surroundings.texture;
 
@@ -107,7 +119,7 @@ export async function createRoom(options: RoomOptions) {
   const glass = glassUniforms(finish.view);
   const wall = joinery(materials, glass);
   const [table, shelved] = await Promise.all([
-    desk(materials, { ...options, entries, font }, small),
+    desk(materials, { ...options, entries, font }, furniture, small),
     volumes(companies, books, font, small ? 0.5 : 1),
   ]);
   const dust = dustMotes();
@@ -279,6 +291,29 @@ export async function createRoom(options: RoomOptions) {
     }
   }
 
+  /** Draws each thing's shadow once by itself, facing away from the room, because three builds shadows as it draws them. */
+  async function castShadows() {
+    const casters: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      if (o.castShadow && o instanceof THREE.Mesh) {
+        casters.push(o);
+      }
+    });
+    const away = camera.clone();
+    away.position.set(0, 0, 100);
+    away.lookAt(0, 0, 200);
+    casters.forEach((o) => (o.castShadow = false));
+    for (const o of casters) {
+      o.castShadow = true;
+      renderer.shadowMap.needsUpdate = true;
+      finish.rehearse(away);
+      o.castShadow = false;
+      await nextTurn();
+    }
+    casters.forEach((o) => (o.castShadow = true));
+    shadowsStale = true;
+  }
+
   function render(dt: number, seconds: number, outlook: Outlook) {
     lift(dt);
     if (shelved.update(dt, still)) {
@@ -317,8 +352,11 @@ export async function createRoom(options: RoomOptions) {
     hides,
     release,
     render,
-    /** Compiles the materials, so the first frame does not stall. */
-    prepare: finish.prepare,
+    /** Gets everything onto the graphics card in small steps, so the first frame does not stall. */
+    async prepare(harbour: THREE.Scene, from: THREE.Camera) {
+      await finish.prepare(harbour, from);
+      await castShadows();
+    },
     /** How brightly the lamp burns, 0 to 1. */
     lamp: () => lampStrength,
     dispose() {

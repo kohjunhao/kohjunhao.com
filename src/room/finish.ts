@@ -239,6 +239,12 @@ export function createFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       ]);
       await upload(renderer, scene);
     },
+    /** Draws the room into its own target, for what that builds. */
+    rehearse(eye: THREE.Camera) {
+      renderer.setRenderTarget(lit);
+      renderer.render(scene, eye);
+      renderer.setRenderTarget(null);
+    },
     dispose() {
       for (const t of [view, spy, lit, ...glow]) {
         t.dispose();

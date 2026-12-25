@@ -13,6 +13,13 @@ const OLD_PROJECTS = "kohjunhao-com|aizome|x-likes-aggregator|alfred|compendium"
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  async headers() {
+    // These files keep their names when they change, so a browser uses its copy for a day and then checks behind the page.
+    return ["harbour", "room", "shelf", "logos", "log", "plate"].map((folder) => ({
+      source: `/${folder}/:file+`,
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
+    }));
+  },
   async redirects() {
     const essays = Object.entries(OLD_ARTICLE_SLUGS).map(([from, to]) => ({
       source: `/articles/${from}`,

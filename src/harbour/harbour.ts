@@ -72,6 +72,9 @@ const SPYGLASS_PULL = 9;
 /** The mount closes in round the picture over the last part of the way out. */
 const MOUNT_FROM = 0.5;
 const IDLE_MS = 12_000;
+// The shortest wait between two pictures. Fast screens ask for 120 a second, which costs power and looks the same.
+const FRAME_MS = 10.5;
+const IDLE_FRAME_MS = 27;
 const WRECK_HULL_SHOWING = 0.6;
 
 const ASSETS = "/harbour";
@@ -773,7 +776,6 @@ export async function createHarbour(options: HarbourOptions) {
   let last = 0;
   let printed = startsInRoom ? PRINT_S : 0;
   let awakeAt = performance.now();
-  let skip = false;
   // Waits for the start of a frame, because a change of size wipes the canvas.
   let nextRatio: number | null = null;
   const listeners = new Set<() => void>();
@@ -797,9 +799,8 @@ export async function createHarbour(options: HarbourOptions) {
       paint(0);
       return;
     }
-    // Nobody has touched anything for a while: the swell looks the same at half the frames.
-    skip = now - awakeAt > IDLE_MS && !skip;
-    if (skip) {
+    // Nobody has touched anything for a while: the swell looks the same with fewer frames.
+    if (now - last < (now - awakeAt > IDLE_MS ? IDLE_FRAME_MS : FRAME_MS)) {
       return;
     }
     const elapsed = last ? now - last : 16;

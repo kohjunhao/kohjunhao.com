@@ -178,6 +178,10 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
     const startsInRoom = spotFor(window.location.pathname).at === "home";
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const interior = () => import("@/room/room").then((m) => ({ ...m, furniture: m.orderFurniture() }));
+    // In the room, everything is wanted at once. Elsewhere the harbour goes first.
+    const early = startsInRoom ? interior() : null;
+    early?.catch(() => {});
     import("@/harbour/harbour")
       .then(({ createHarbour }) =>
         createHarbour({
@@ -185,8 +189,8 @@ export function LivingPlate({ name, lead, places, vessels, godowns, room, childr
           plate: plate.current!,
           startsInRoom,
           furnish: async (renderer, small) => {
-            const { createRoom } = await import("@/room/room");
-            return createRoom({ ...room, renderer, small, still, entries: vessels });
+            const { createRoom, furniture } = await (early ?? interior());
+            return createRoom({ ...room, renderer, furniture, small, still, entries: vessels });
           },
           entries: vessels,
           godowns,
