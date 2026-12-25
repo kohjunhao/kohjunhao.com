@@ -75,6 +75,10 @@ const IDLE_MS = 12_000;
 // The shortest wait between two pictures. Fast screens ask for 120 a second, which costs power and looks the same.
 const FRAME_MS = 10.5;
 const IDLE_FRAME_MS = 27;
+/** Behind an open sheet the sea calms down once nobody has touched the picture for this long, and then nothing is drawn. */
+const REST_MS = 20_000;
+const REST_PULL = 1.6;
+const AT_REST = 0.01;
 const WRECK_HULL_SHOWING = 0.6;
 
 const ASSETS = "/harbour";
@@ -659,7 +663,7 @@ export async function createHarbour(options: HarbourOptions) {
       // The fine hull stays until the camera is too far off to show the change.
       pendingHeroOff = window.setTimeout(() => {
         setHero(-1);
-        dirty = true;
+        redraw();
       }, still ? 0 : 900);
     }
     shift.toX = isWide() ? cover.right / 2 : 0;
@@ -779,8 +783,28 @@ export async function createHarbour(options: HarbourOptions) {
   // Waits for the start of a frame, because a change of size wipes the canvas.
   let nextRatio: number | null = null;
   const listeners = new Set<() => void>();
-  function wake() {
+  /** How fast the sea moves: 1 is its usual swell, 0 is at rest. */
+  let swell = 1;
+  const unwatched = (now: number) => !atHome && now - awakeAt > REST_MS && rainGoal === 0 && shared.uRain.value === 0;
+  const resting = (now: number) => unwatched(now) && swell === 0 && hourShown === hourGoal && nextRatio === null;
+  let running = false;
+  function start() {
+    if (!running) {
+      running = true;
+      renderer.setAnimationLoop(draw);
+    }
+  }
+  function stop() {
+    running = false;
+    renderer.setAnimationLoop(null);
+  }
+  function redraw() {
     dirty = true;
+    start();
+  }
+
+  function wake() {
+    redraw();
     awakeAt = performance.now();
   }
 
@@ -799,15 +823,25 @@ export async function createHarbour(options: HarbourOptions) {
       paint(0);
       return;
     }
+    if (resting(now) && !dirty) {
+      stop();
+      return;
+    }
     // Nobody has touched anything for a while: the swell looks the same with fewer frames.
     if (now - last < (now - awakeAt > IDLE_MS ? IDLE_FRAME_MS : FRAME_MS)) {
       return;
     }
     const elapsed = last ? now - last : 16;
     last = now;
+    dirty = false;
     const dt = Math.min(MAX_FRAME_S, elapsed / 1000);
     printed += dt;
-    shared.uTime.value += dt;
+    const calm = unwatched(now);
+    swell += ((calm ? 0 : 1) - swell) * ease(dt, REST_PULL);
+    if (calm && swell < AT_REST) {
+      swell = 0;
+    }
+    shared.uTime.value += dt * swell;
     shared.uCut.value = 1 - Math.pow(1 - clamp(printed / PRINT_S, 0, 1), 2);
     if (nextRatio !== null) {
       setPixels(nextRatio);
@@ -943,7 +977,7 @@ export async function createHarbour(options: HarbourOptions) {
   });
   watcher.observe(frame);
   watcher.observe(plate);
-  renderer.setAnimationLoop(draw);
+  start();
   if (inRoom) {
     // Ready for when the visitor leaves the room.
     void renderer.compileAsync(scene, camera);
@@ -980,14 +1014,16 @@ export async function createHarbour(options: HarbourOptions) {
           spyglass.y = at.y;
         }
       }
-      dirty ||= Boolean(at) || spyglass.held;
+      if (at || spyglass.held) {
+        redraw();
+      }
       spyglass.held = at !== null;
     },
     raining: () => shared.uRain.value,
     /** 0 is dry, 1 a downpour. */
     setRain(much: number) {
       rainGoal = much;
-      dirty = true;
+      redraw();
     },
     /** Whether a point on the canvas shows the harbour. */
     shows: (x: number, y: number) =>
@@ -1004,7 +1040,7 @@ export async function createHarbour(options: HarbourOptions) {
     /** Called after every camera move, before the frame is drawn. Returns how to stop. */
     onFrame(l: () => void) {
       listeners.add(l);
-      dirty = true;
+      redraw();
       return () => {
         listeners.delete(l);
       };
@@ -1020,17 +1056,18 @@ export async function createHarbour(options: HarbourOptions) {
     /** The clock moved on. An idle picture stays idle. */
     tick(h: number) {
       goTo(h);
-      dirty = true;
+      redraw();
     },
     /** Gives one vessel its hand colour, or none with -1. */
     setHot(index: number) {
       hot = index;
-      dirty = true;
+      wake();
     },
     point(x: number, y: number) {
       pointer.x = x;
       pointer.y = y;
       awakeAt = performance.now();
+      start();
     },
     pixelRatio: () => pixels.ratio(),
     dispose() {
@@ -1039,7 +1076,7 @@ export async function createHarbour(options: HarbourOptions) {
       window.clearTimeout(pendingHeroOff);
       watcher.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);
-      renderer.setAnimationLoop(null);
+      stop();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
