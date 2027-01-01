@@ -18,9 +18,18 @@ const assets = Promise.all([
   readFile(join(OG_DIR, "plate-dusk.jpg")),
 ]);
 
-/** The card a link to one log entry or essay shows when it is shared: the plate, its date and its title. */
-export async function pageCard({ title, date }: { title: string; date: string }) {
+type Card = {
+  text: string;
+  /** Shown across from the name. */
+  date?: string;
+  /** How the text under the name is set. */
+  set: { top: number; fontSize: number; lineHeight: number; letterSpacing: number; maxWidth: number };
+};
+
+/** The plate, the name and a line of text under them. */
+export async function shareCard({ text, date, set }: Card) {
   const [serif, plate] = await assets;
+  const { top, ...type } = set;
 
   return new ImageResponse(
     (
@@ -33,12 +42,12 @@ export async function pageCard({ title, date }: { title: string; date: string })
           alt=""
           style={{ borderBottom: `1px solid ${LINE}` }}
         />
-        <div style={{ display: "flex", flexDirection: "column", padding: "30px 64px 0" }}>
+        <div style={{ display: "flex", flexDirection: "column", padding: `${top}px 64px 0` }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, lineHeight: 1.2 }}>
             <div>{site.name}</div>
-            <div style={{ color: SOFT }}>{date}</div>
+            {date && <div style={{ color: SOFT }}>{date}</div>}
           </div>
-          <div style={{ marginTop: 14, fontSize: 54, lineHeight: 1.12, letterSpacing: -0.8, maxWidth: 1072 }}>{title}</div>
+          <div style={{ marginTop: 14, ...type }}>{text}</div>
         </div>
       </div>
     ),
@@ -48,3 +57,8 @@ export async function pageCard({ title, date }: { title: string; date: string })
     },
   );
 }
+
+const TITLE = { top: 30, fontSize: 54, lineHeight: 1.12, letterSpacing: -0.8, maxWidth: 1072 };
+
+/** The card a link to one log entry or essay shows when it is shared: the plate, its date and its title. */
+export const pageCard = ({ title, date }: { title: string; date: string }) => shareCard({ text: title, date, set: TITLE });

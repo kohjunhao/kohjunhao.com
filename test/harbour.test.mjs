@@ -9,7 +9,6 @@ const entry = (over = {}) => ({
   title: "A",
   when: "1 Oct 2026",
   status: null,
-  failed: false,
   wrecked: false,
   kind: "build",
   size: "medium",

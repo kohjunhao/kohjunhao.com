@@ -12,7 +12,6 @@ export type VesselEntry = {
   title: string;
   when: string;
   status: string | null;
-  failed: boolean;
   wrecked: boolean;
   kind: Kind;
   size: Size;

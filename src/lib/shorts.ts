@@ -15,5 +15,5 @@ const onDisk = (file: string) => existsSync(join(process.cwd(), "public", FOLDER
 
 /** The films that have both their files. One that is still missing a file is left off the page. */
 export const shorts: Short[] = (list as Listed[])
-  .filter((f) => onDisk(`${f.slug}.mp4`) && onDisk(`${f.slug}.jpg`))
-  .map((f) => ({ ...f, video: `/${FOLDER}/${f.slug}.mp4`, poster: `/${FOLDER}/${f.slug}.jpg` }));
+  .filter((f) => onDisk(`${f.slug}.mp4`) && onDisk(`${f.slug}.webp`))
+  .map((f) => ({ ...f, video: `/${FOLDER}/${f.slug}.mp4`, poster: `/${FOLDER}/${f.slug}.webp` }));

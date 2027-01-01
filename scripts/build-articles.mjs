@@ -98,6 +98,18 @@ function dropRepeatedCaptions(body) {
 // img.paragraph.com serves storage.googleapis.com originals through a resizer; fetch the original.
 const originalUrl = (url) => url.replace(/^https:\/\/img\.paragraph\.com\/cdn-cgi\/image\/[^/]+\//, "");
 
+// Descriptions for the pictures Paragraph saved without one. Each also shows as the picture's caption.
+const ALT = {
+  "write-up-on-convex/2":
+    "Convex fees: 83% to LPs, 10% to cvxCRV stakers, 5% to CVX stakers, 1% to vlCVX and 1% to the harvest caller.",
+  "web3-s-current-state-and-improvements/1":
+    "Mirror’s plugins: crowdfunds, editions and splits are installed, and tokens can be added.",
+  "web3-s-current-state-and-improvements/2": "MetaMask’s network settings, with an Alchemy address for Polygon.",
+  "web3-s-current-state-and-improvements/3":
+    "Lens Protocol’s uses: governance, insights, creators, curators, music and gaming.",
+  "web3-s-current-state-and-improvements/4": "A news headline: $4.4M stolen in a hack of the blockchain firm Meter.",
+};
+
 async function localizeImages(slug, body) {
   const dir = join(IMG_DIR, slug);
   const jobs = [];
@@ -105,7 +117,7 @@ async function localizeImages(slug, body) {
     const n = jobs.length + 1;
     const src = `/articles/${slug}/${n}.webp`;
     jobs.push({ src, file: join(dir, `${n}.webp`), url: originalUrl(url) });
-    return `![${alt}](${src})`;
+    return `![${alt || ALT[`${slug}/${n}`] || ""}](${src})`;
   });
   const pictures = [];
   for (const { src, file, url } of jobs) {

@@ -52,6 +52,8 @@ vec3 print(float ink, vec3 wash, float hi){
 void put(vec3 c){ gl_FragColor = vec4(c, 1.); }
 `;
 
+import { HASH } from "../lib/glsl";
+
 export const skyVert = /* glsl */ `
 varying vec3 vDir;
 void main(){ vDir = position; gl_Position = projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); }`;
@@ -476,7 +478,7 @@ void main(){
 // Rain over the whole picture, in long strokes like the ones an engraver cuts, under a grey wash.
 export const rainVert = "void main(){ gl_Position = vec4(position.xy, 0., 1.); }";
 export const rainFrag = `uniform float uTime, uDpr, uNight, uRain;
-float h1(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+${HASH}
 float strokes(vec2 p, float size, float speed){
   p.x -= p.y*.16;
   float column = floor(p.x/size);

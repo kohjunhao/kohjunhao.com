@@ -15,10 +15,15 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   async headers() {
     // These files keep their names when they change, so a browser uses its copy for a day and then checks behind the page.
-    return ["harbour", "room", "shelf", "logos", "log", "plate", "film", "shorts"].map((folder) => ({
-      source: `/${folder}/:file+`,
+    const cached = ["harbour", "room", "shelf", "log", "plate", "film", "shorts"].map((folder) => ({
+      // The log's entry pages live under /log too, so only its pictures count there.
+      source: folder === "log" ? "/log/:file(.+\\.(?:jpg|png|webp))" : `/${folder}/:file+`,
       headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }],
     }));
+    // One folder deeper than an essay's own address, so that the pages don't match.
+    const essayPictures = { source: "/articles/:slug/:file", headers: cached[0].headers };
+    // The embedded projects have pages of their own under /projects, so search engines should list those.
+    return [...cached, essayPictures, { source: "/embeds/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
   },
   async redirects() {
     const essays = Object.entries(OLD_ARTICLE_SLUGS).map(([from, to]) => ({

@@ -86,7 +86,7 @@ try {
     }
     await roomDrawn();
     await run(`
-      document.querySelector('.toggle[aria-pressed="true"]')?.click();
+      document.querySelector('.toggle:not(.motion)[aria-pressed="true"]')?.click();
       document.head.insertAdjacentHTML("beforeend", "<style>.top,.key,.hint,.mount{visibility:hidden!important}.frame{background:none!important}</style>");
     `);
     for (const [name, minute] of [["day", MORNING], ["night", EVENING]]) {

@@ -66,7 +66,6 @@ export const vesselEntries: VesselEntry[] = log.map((e, i) => ({
   title: e.title,
   when: entries[i].date,
   status: e.status ?? null,
-  failed: entries[i].status?.tone === "failed",
   wrecked: e.status !== undefined && WRECKED.includes(e.status),
   kind: e.kind,
   size: e.size ?? guessSize(e),

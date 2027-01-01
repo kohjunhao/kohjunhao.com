@@ -21,6 +21,10 @@ const markdownFor = (pictures: Article["pictures"]) =>
       html: () => "",
       paragraph({ tokens }) {
         const [only] = tokens;
+        // A line that is bold from end to end is a heading written without the mark.
+        if (tokens.length === 1 && only.type === "strong") {
+          return `<h2>${this.parser.parseInline(only.tokens ?? [])}</h2>\n`;
+        }
         if (tokens.length !== 1 || only.type !== "image") {
           return false;
         }

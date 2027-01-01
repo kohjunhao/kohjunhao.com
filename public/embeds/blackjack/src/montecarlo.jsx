@@ -3,8 +3,7 @@
    Auto-plays thousands of hands with flat bet + basic strategy so the real
    realized house edge can be measured against the expected ~0.5%. Second
    mode runs thousands of fixed-bankroll sessions and reports what fraction
-   ever reach 2× bankroll vs go bust — the answer to "why haven't I hit $2k
-   in 10 tries". */
+   ever reach 2× bankroll vs go bust. */
 
 const { useState: useLS, useEffect: useLE } = React;
 
@@ -336,7 +335,7 @@ function LabPanel({ open, onClose, tweaks }) {
           Empirical RTP · basic-strategy auto-play
         </div>
         <div style={{ fontSize: 12, color: 'var(--ink-2)', marginBottom: 20, lineHeight: 1.5 }}>
-          Deals hands against the same engine this game uses — no animation, no
+          Deals hands against the same engine this game uses, with no animation, no
           side bets, always optimal play. H17 · 6-deck · DAS · late surrender
           (toggled in Tweaks).
         </div>
@@ -513,8 +512,8 @@ function LabPanel({ open, onClose, tweaks }) {
                 <Row label="Mean session P&L" value={fmtMoneyMC(sess.meanPnL)} tone={sess.meanPnL >= 0 ? 'good' : 'bad'} />
                 <Row label="Sessions simulated" value={sess.sessions.toLocaleString()} />
                 <div style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 12, lineHeight: 1.6 }}>
-                  You played ~10 sessions — simulating {sess.sessions.toLocaleString()} is the
-                  expected-value version of that experience. If &ldquo;doubled&rdquo;
+                  Simulating {sess.sessions.toLocaleString()} sessions shows the expected result.
+                  If &ldquo;doubled&rdquo;
                   looks closer to 40% than 50%, that&rsquo;s the house edge
                   doing its quiet work on a small bankroll.
                 </div>

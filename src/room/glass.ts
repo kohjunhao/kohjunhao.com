@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { HASH } from "../lib/glsl";
 
 /** What the window panes and the open gap between them share. */
 export function glassUniforms(view: THREE.Texture) {
@@ -18,7 +19,7 @@ export function glassUniforms(view: THREE.Texture) {
 export type GlassUniforms = ReturnType<typeof glassUniforms>;
 
 const COMMON = /* glsl */ `uniform sampler2D uView; uniform vec2 uRes; uniform float uSeconds, uRain, uLamp, uShut, uNight;
-float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+${HASH}
 vec2 h2(vec2 p){ float n = h1(p); return vec2(n, h1(p + n * 17.0)); }`;
 
 /** Fills the opening before anything else is drawn, so the harbour also shows where a casement stands open. */

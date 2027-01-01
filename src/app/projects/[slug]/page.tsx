@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site } from "@/lib/site";
 import { log } from "@/content/log";
+import { slugify } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 import { getProject, projects } from "@/lib/stock";
 
 type Params = { slug: string };
@@ -19,7 +21,13 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
   if (!project) {
     return {};
   }
-  return { title: project.name, description: entryFor(slug)?.deck };
+  const entry = entryFor(slug);
+  return pageMetadata({
+    title: project.name,
+    description: entry?.deck ?? project.name,
+    path: `/projects/${slug}`,
+    card: entry && `/cards/log/${slugify(entry.title)}`,
+  });
 }
 
 export default async function ProjectPage(props: { params: Promise<Params> }) {

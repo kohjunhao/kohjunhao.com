@@ -33,7 +33,7 @@ type RoomOptions = RoomContents & {
 };
 
 /** What the harbour knows of the picture that the room needs to paint it. */
-export type Outlook = Omit<Shot, "night" | "seconds"> & { rain: number };
+export type Outlook = Omit<Shot, "night" | "seconds">;
 
 const FOV = 28;
 const TAN = Math.tan((FOV * Math.PI) / 360);
@@ -105,17 +105,14 @@ export async function createRoom(options: RoomOptions) {
   pmrem.dispose();
   scene.environment = surroundings.texture;
 
-  const loader = new THREE.TextureLoader();
-  const veneer = async (file: string) => {
-    const t = await loader.loadAsync(`/room/${file}.webp`);
+  const [grain, normal, rough] = await furniture.veneers;
+  for (const t of [grain, normal, rough]) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 8;
-    return t;
-  };
-  const [grain, normal, rough] = await Promise.all(["walnut", "walnut-normal", "walnut-rough"].map(veneer));
+  }
   grain.colorSpace = THREE.SRGBColorSpace;
   const materials = woods(grain, normal, rough);
-  const finish = createFinish(renderer, scene, camera);
+  const finish = createFinish(renderer, scene, camera, small);
   const glass = glassUniforms(finish.view);
   const wall = joinery(materials, glass);
   const [table, shelved] = await Promise.all([

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FEED_PATH, FEED_TYPE } from "./feed";
 import { leadText } from "./lead";
 import { site } from "./site";
 
@@ -17,6 +18,12 @@ const SHARE_CARD = "/opengraph-image";
 // What the site card shows, as app/opengraph-image.tsx describes it.
 const SHARE_CARD_ALT = `${site.name}. ${leadText}`;
 
+/** The one official address of a page, and the feed. */
+export const canonicalAt = (path: string): Metadata["alternates"] => ({
+  canonical: path,
+  types: { [FEED_TYPE]: FEED_PATH },
+});
+
 /** What a page tells search engines and link previews about itself. */
 export function pageMetadata({ title, description, path, publishedTime, card }: Page): Metadata {
   const shared = { title: `${title} · ${site.name}`, description };
@@ -26,6 +33,8 @@ export function pageMetadata({ title, description, path, publishedTime, card }: 
   return {
     title,
     description,
+    // Next replaces `alternates` whole, so the feed has to be named again beside the canonical address.
+    alternates: canonicalAt(path),
     openGraph: publishedTime ? { ...about, type: "article", publishedTime } : { ...about, type: "website" },
     twitter: { ...shared, card: "summary_large_image", images },
   };

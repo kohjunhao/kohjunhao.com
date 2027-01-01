@@ -15,12 +15,8 @@ export function getProject(slug: string): Project | undefined {
 
 export type Investment = {
   name: string;
-  url?: string;
-  featured?: boolean;
   category?: "Crypto" | "Frontier Tech";
   sector?: "Infrastructure" | "DeFi" | "AI" | "DePIN" | "Applications";
-  note?: string;
-  year?: string;
 };
 
 // Non-crypto holdings — AI, robotics, space, energy. Everything else is Crypto.
@@ -41,14 +37,14 @@ aiList.forEach((n) => (SECTOR_MAP[n] = "AI"));
 depinList.forEach((n) => (SECTOR_MAP[n] = "DePIN"));
 
 const rawInvestments: Investment[] = [
-  { name: "Ethena", url: "https://ethena.fi", featured: true, note: "Synthetic dollar protocol", year: "2023" },
-  { name: "MegaETH", url: "https://megaeth.systems", featured: true, note: "Real-time Ethereum L2", year: "2024" },
-  { name: "Plasma", url: "https://plasma.io", featured: true, note: "Stablecoin-native chain", year: "2024" },
-  { name: "Chaos Labs", url: "https://chaoslabs.xyz", featured: true, note: "Risk simulation for DeFi", year: "2022" },
-  { name: "Fogo", url: "https://fogo.io", featured: true, note: "High-performance L1", year: "2024" },
-  { name: "Dawn", url: "https://dawn.org", featured: true, note: "Decentralized wireless", year: "2023" },
-  { name: "OpenAI", url: "https://openai.com", featured: true, note: "AI research", year: "2022" },
-  { name: "xAI", url: "https://x.ai", featured: true, note: "AI research", year: "2023" },
+  { name: "Ethena" },
+  { name: "MegaETH" },
+  { name: "Plasma" },
+  { name: "Chaos Labs" },
+  { name: "Fogo" },
+  { name: "Dawn" },
+  { name: "OpenAI" },
+  { name: "xAI" },
   { name: "Anoma" }, { name: "aPriori" }, { name: "Bebop" }, { name: "Cap" },
   { name: "Citrea" }, { name: "ClayStack" }, { name: "Cysic" }, { name: "Derive" },
   { name: "Ethos" }, { name: "Felix" }, { name: "Fjord" }, { name: "Fluent" },
@@ -65,13 +61,11 @@ const rawInvestments: Investment[] = [
   { name: "Sundial" }, { name: "Superform Labs" }, { name: "Theoriq" }, { name: "Usual" },
   { name: "Veda" }, { name: "Volmex" }, { name: "WalletConnect" }, { name: "Wildcat Labs" },
   { name: "WINR" }, { name: "Yala" }, { name: "Zerion" },
-  // — added Jun 2026 —
   { name: "1X" }, { name: "Apptronik" }, { name: "Beezie" },
   { name: "Cowboy Space Corp" }, { name: "Crusoe" }, { name: "Exowatt" },
   { name: "Figure" }, { name: "Humans&" }, { name: "Noise" },
   { name: "Oligo Space" }, { name: "Project Prometheus" }, { name: "Rip.fun" },
   { name: "Thalassa" },
-  // — added Oct 2026 —
   { name: "Acier" }, { name: "Atoms" }, { name: "Dyna Robotics" },
   { name: "Nous Research" }, { name: "Replit" },
 ];
@@ -81,10 +75,3 @@ export const investments: Investment[] = rawInvestments.map((i) => ({
   sector: i.sector ?? SECTOR_MAP[i.name] ?? "Applications",
   category: (FRONTIER.has(i.name) ? "Frontier Tech" : "Crypto") as Investment["category"],
 }));
-
-export function investmentSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}

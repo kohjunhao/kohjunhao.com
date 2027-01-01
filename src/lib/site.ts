@@ -2,17 +2,6 @@ export const site = {
   name: "Koh Jun Hao",
   origin: "https://kohjunhao.com",
   location: "Singapore",
-  education: {
-    school: "University of London",
-    degree: "BSc Computer Science",
-  },
-  handle: {
-    paragraph: "0xvega",
-    x: "kohjunhao",
-    telegram: "kohjunhao",
-    github: "kohjunhao",
-    linkedin: "kohjunhao",
-  },
   links: {
     twitter: "https://twitter.com/kohjunhao",
     telegram: "https://t.me/kohjunhao",

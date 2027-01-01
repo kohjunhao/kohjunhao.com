@@ -49,6 +49,9 @@ function sorted(items: ShelfItem[], sort: Sort) {
   return [...items].sort((a, b) => compareCells(a.cells[sort.col], b.cells[sort.col], sort.dir));
 }
 
+const EAGER_COVERS = 12;
+const FIRST_COVERS = 4;
+
 export function ShelfView({ shelf }: { shelf: Shelf }) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("covers");
@@ -136,11 +139,20 @@ export function ShelfView({ shelf }: { shelf: Shelf }) {
       ) : (
         <>
           <ul className={shelf.coverShape === "square" ? "covers square" : "covers"}>
-            {withCovers.map((item) => (
+            {withCovers.map((item, i) => (
               <li key={item.key}>
                 <div>
                   {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized covers; the optimiser would only re-encode them */}
-                  <img src={item.cover!.src} width={item.cover!.w} height={item.cover!.h} alt="" loading="lazy" decoding="async" />
+                  <img
+                    src={item.cover!.src}
+                    width={item.cover!.w}
+                    height={item.cover!.h}
+                    alt=""
+                    // The first rows are on screen at once, so they don't wait for the layout.
+                    loading={i < EAGER_COVERS ? "eager" : "lazy"}
+                    fetchPriority={i < FIRST_COVERS ? "high" : undefined}
+                    decoding="async"
+                  />
                 </div>
                 <span>{item.title}</span>
               </li>

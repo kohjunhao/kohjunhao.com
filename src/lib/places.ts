@@ -11,5 +11,3 @@ export const places: Place[] = [
   { id: "writing", name: "Writing", href: "/articles" },
   { id: "contact", name: "Contact", href: "/contact" },
 ];
-
-export const place = (id: PlaceId) => places.find((p) => p.id === id)!;

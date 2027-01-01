@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { FRONT_SCRIPT } from "@/components/front";
+import { Out } from "@/components/out";
 import { LivingPlate } from "@/components/living-plate";
 import { lead } from "@/lib/lead";
 import { vesselEntries } from "@/lib/log";
@@ -15,14 +15,10 @@ function Lead() {
         if (typeof part === "string") {
           return part;
         }
-        return part.href.startsWith("/") ? (
-          <Link key={i} href={part.href}>
+        return (
+          <Out key={i} href={part.href}>
             {part.text}
-          </Link>
-        ) : (
-          <a key={i} href={part.href}>
-            {part.text}
-          </a>
+          </Out>
         );
       })}
     </p>

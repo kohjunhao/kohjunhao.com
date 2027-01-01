@@ -4,9 +4,10 @@ function Header({ balance, sessionPnL, sessionHands, onToggleHistory, historyOpe
   const [deckMenuOpen, setDeckMenuOpen] = React.useState(false);
   const pct = (shoeRemaining / shoeSize) * 100;
   return (
-    <div style={{
+    <div className="top-bar" style={{
       position: 'relative',
-      height: 60,
+      minHeight: 60,
+      flexShrink: 0,
       borderBottom: '1px solid var(--line)',
       background: 'linear-gradient(180deg, var(--bg-1) 0%, rgba(12,16,22,0.92) 100%)',
       backdropFilter: 'blur(12px)',
@@ -35,7 +36,7 @@ function Header({ balance, sessionPnL, sessionHands, onToggleHistory, historyOpe
 
       <div style={{ flex: 1 }} />
 
-      <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--line)', borderRadius: 11, background: 'var(--bg-2)', boxShadow: '0 1px 0 rgba(255,255,255,0.03) inset' }}>
+      <div className="top-hud" style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--line)', borderRadius: 11, background: 'var(--bg-2)', boxShadow: '0 1px 0 rgba(255,255,255,0.03) inset' }}>
         <div className="hud-stat">
           <div className="label-micro">Balance</div>
           <div className="mono" style={{ fontWeight: 700, fontSize: 16, letterSpacing: '-0.02em' }}>
@@ -75,7 +76,7 @@ function Header({ balance, sessionPnL, sessionHands, onToggleHistory, historyOpe
 
       <div style={{ flex: 1 }} />
 
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+      <div className="top-actions" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
         <div style={{ position: 'relative' }}>
           <button className="btn btn-ghost btn-sm" onClick={() => setDeckMenuOpen(v => !v)} title="Change shoe size">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -136,7 +137,7 @@ function Header({ balance, sessionPnL, sessionHands, onToggleHistory, historyOpe
   );
 }
 
-function HistoryPanel({ open, onClose, history, sessionPnL, onClear }) {
+function HistoryPanel({ top, open, onClose, history, sessionPnL, onClear }) {
   if (!open) return null;
 
   // aggregate dealer last 10
@@ -150,10 +151,10 @@ function HistoryPanel({ open, onClose, history, sessionPnL, onClear }) {
   const maxAbs = Math.max(1, ...chartData.map(h => Math.abs(h.totalNet)));
 
   return (
-    <div className="slide-in" style={{
-      position: 'absolute',
-      top: 56, right: 0, bottom: 0,
-      width: 360,
+    <div className="slide-in history-panel" style={{
+      position: 'fixed',
+      top, right: 0, bottom: 0,
+      width: 'min(360px, 100vw)',
       background: 'var(--bg-1)',
       borderLeft: '1px solid var(--line)',
       display: 'flex', flexDirection: 'column',
@@ -231,7 +232,7 @@ function HistoryPanel({ open, onClose, history, sessionPnL, onClear }) {
       {/* Dealer last 10 */}
       {dealerLast10.length > 0 && (
         <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--line)' }}>
-          <div className="label-micro" style={{ marginBottom: 8 }}>Dealer — last 10</div>
+          <div className="label-micro" style={{ marginBottom: 8 }}>Dealer, last 10</div>
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {dealerLast10.map((d, i) => (
               <div key={i} className="mono" style={{
@@ -570,7 +571,7 @@ function InfoModal({ numDecks, dealerHitsSoft17, enableSideBets, enableSurrender
           </div>
 
           <div style={{ fontSize: 11, color: 'var(--ink-3)', lineHeight: 1.55, padding: '10px 12px', background: 'var(--bg-2)', borderRadius: 8, border: '1px dashed var(--line-2)' }}>
-            Figures are standard industry approximations for basic-strategy play. Session results vary due to variance — track your realised RTP on the History panel.
+            Figures are standard industry approximations for basic-strategy play. Session results vary due to variance. Track your realised RTP on the History panel.
           </div>
         </div>
       </div>

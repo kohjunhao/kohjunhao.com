@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OPENING, type Woods } from "./joinery";
 import { board, drawn, GLOW, luminance, solid, wrap, type Parts } from "./parts";
+import { FACING_EVERY, type RoomBook } from "./volumes";
 
 export type RoomEssay = { title: string; year: string; href: string };
 export type RoomEntry = { title: string; when: string };
@@ -48,11 +49,28 @@ async function model(name: string) {
   return scene;
 }
 
-/** Asks for the furniture, which is most of what the room downloads. */
-export function orderFurniture() {
-  const furniture = { lamp: model("lamp"), clock: model("clock"), plant: model("plant"), whale: model("whale") };
+/**
+ * Asks at once for everything the room downloads: the furniture, which is most of it, the walnut
+ * and the covers of the books that face out.
+ */
+export function orderFurniture(books: RoomBook[]) {
+  const loader = new THREE.TextureLoader();
+  const walnut = ["walnut", "walnut-normal", "walnut-rough"].map((file) => loader.loadAsync(`${ASSETS}/${file}.webp`));
+  const furniture = {
+    lamp: model("lamp"),
+    clock: model("clock"),
+    plant: model("plant"),
+    whale: model("whale"),
+    veneers: Promise.all(walnut),
+  };
   // Whoever builds the room hears of a failure. Until then it must not count as unhandled.
   Object.values(furniture).forEach((piece) => piece.catch(() => {}));
+  // Only to have them in the browser's cache by the time the books are bound.
+  books.forEach((book, i) => {
+    if (book.cover && i % FACING_EVERY === 1) {
+      new Image().src = book.cover;
+    }
+  });
   return furniture;
 }
 

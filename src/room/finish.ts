@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { upload } from "@/harbour/upload";
+import { HASH } from "../lib/glsl";
 
 /** Where the spyglass is held, in canvas pixels, and how far it is open from 0 to 1. */
 export type Spyglass = { x: number; y: number; open: number };
@@ -17,12 +18,16 @@ export type Shot = {
   spyglass: Spyglass;
   /** 1 in the room, 0 once the mount has closed round the picture, so the two ways of drawing meet. */
   strength: number;
+  /** How hard it rains, 0 to 1. */
+  rain: number;
   night: number;
   seconds: number;
 };
 
 const BLOOM_LEVELS = 5;
+// Samples in each pixel. A phone's small dense screen does as well with half.
 const SAMPLES = 4;
+const SMALL_SAMPLES = 2;
 const EXPOSURE = 1.05;
 
 const QUAD_VERT = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -68,7 +73,7 @@ vec3 film(vec3 c){
   c = sat(back * fit(into * (c * uExposure / 0.6)));
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
-float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+${HASH}
 void main(){
   vec4 c = texture2D(uRoom, v);
   vec3 col = film(c.rgb) * c.a + c.rgb * (1.0 - c.a);
@@ -101,20 +106,26 @@ void main(){
 
   vec2 q = v - vec2(0.5, 0.46);
   col *= 1.0 - uStrength * 0.5 * smoothstep(0.32, 0.95, length(q * vec2(1.0, 0.92)) * 1.25);
-  col += uStrength * 0.028 * (hash(floor(v * uRes) + fract(uSeconds * 7.13) * 311.0) - 0.5);
+  col += uStrength * 0.028 * (h1(floor(v * uRes) + fract(uSeconds * 7.13) * 311.0) - 0.5);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
 /** Draws the harbour, then the room over it, then finishes the picture the way a camera and film would. */
-export function createFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+export function createFinish(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.PerspectiveCamera,
+  small: boolean,
+) {
+  const samples = small ? SMALL_SAMPLES : SAMPLES;
   const target = (type: THREE.TextureDataType, samples = 0, depthBuffer = false) =>
     new THREE.WebGLRenderTarget(4, 4, { type, samples, depthBuffer });
   /** The harbour as printed. The window glass blurs and bends it, so it keeps smaller copies of itself. */
-  const view = target(THREE.UnsignedByteType, SAMPLES, true);
+  const view = target(THREE.UnsignedByteType, samples, true);
   view.texture.generateMipmaps = true;
   view.texture.minFilter = THREE.LinearMipmapLinearFilter;
-  const spy = target(THREE.UnsignedByteType, SAMPLES, true);
-  const lit = target(THREE.HalfFloatType, SAMPLES, true);
+  const spy = target(THREE.UnsignedByteType, samples, true);
+  const lit = target(THREE.HalfFloatType, samples, true);
   const glow = Array.from({ length: BLOOM_LEVELS }, () => target(THREE.HalfFloatType));
 
   const pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, extra: THREE.ShaderMaterialParameters = {}) =>
@@ -194,6 +205,8 @@ export function createFinish(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       const { pane, spyglass } = shot;
       view.scissorTest = true;
       view.scissor.set(pane.x * ratio, (height - pane.y - pane.h) * ratio, pane.w * ratio, pane.h * ratio);
+      // Only rain on the glass reads the smaller copies, so a dry day doesn't make them.
+      view.texture.mipmapsAutoUpdate = shot.rain > 0;
       renderer.setRenderTarget(view);
       shot.harbour(shot.camera);
       if (spyglass.open > 0.01) {

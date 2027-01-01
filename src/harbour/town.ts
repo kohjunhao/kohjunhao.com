@@ -298,5 +298,3 @@ export function buildTown(godowns: Godown[], rand: () => number) {
     printingHouse: v3(PRINTING_HOUSE.x - 3, 13, PRINTING_HOUSE.z),
   };
 }
-
-export type Town = ReturnType<typeof buildTown>;

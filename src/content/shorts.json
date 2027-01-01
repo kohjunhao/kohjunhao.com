@@ -65,5 +65,20 @@
     "slug": "dayline",
     "title": "Dayline",
     "line": "Everything I follow, in one line. Whoever needs an answer goes first."
+  },
+  {
+    "slug": "ironlog",
+    "title": "Iron Log",
+    "line": "Every set written down. It tells you when to add weight."
+  },
+  {
+    "slug": "primers",
+    "title": "Primers",
+    "line": "Thirteen subjects. I wrote each one to learn it."
+  },
+  {
+    "slug": "recto",
+    "title": "Recto",
+    "line": "A real book on your screen, for the Mac and the Fold. Every page turns."
   }
 ]

@@ -3,7 +3,7 @@ import { counted, tally } from "./format";
 
 type Sector = NonNullable<Investment["sector"]>;
 
-/** All a page may show of an investment. Notes, years, links and featured flags stay private. */
+/** All a page shows of an investment. Nothing else about one belongs in this repo. */
 export type Company = { name: string; sector: Sector };
 
 export const companies: Company[] = investments

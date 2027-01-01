@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Blackjack — Simulator</title>
+<title>Blackjack simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
     --ink-0: #f4f7fc;
     --ink-1: #c8d1de;
     --ink-2: #8690a1;
-    --ink-3: #525b6b;
+    --ink-3: #7b8596;
     --ink-4: #363d4b;
     --green: oklch(0.82 0.19 155);
     --green-dim: oklch(0.55 0.14 155);
@@ -169,6 +169,9 @@
   .btn-xs { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
   .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 9px; }
   .btn-lg { padding: 14px 20px; font-size: 14px; border-radius: 12px; }
+
+  .table-area { flex: 1 0 auto; display: flex; flex-direction: column; transition: margin-right 280ms cubic-bezier(.22,.9,.24,1); }
+  .beside-history { margin-right: 380px; }
 
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
@@ -480,6 +483,22 @@
     border-radius: 12px;
   }
 
+
+  /* A narrow screen: the header takes three rows and the lab button joins the page. */
+  @media (max-width: 760px) {
+    .beside-history { margin-right: 0; }
+    .top-bar { flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 12px !important; }
+    .top-bar > div:empty { display: none; }
+    .top-hud { order: 3; width: 100%; justify-content: space-between; }
+    .top-hud .hud-stat { padding-left: 10px; padding-right: 10px; }
+    .top-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .lab-open { position: static !important; align-self: center; flex-shrink: 0; margin: 0 0 12px; }
+    .side-bets { position: fixed !important; left: 12px !important; right: 12px; bottom: 12px !important; max-height: calc(100dvh - 24px); overflow-y: auto; }
+    /* A blurred backdrop would hold the fixed box inside the bar. */
+    .control-bar { backdrop-filter: none !important; }
+    .side-row { flex-wrap: wrap; }
+    .history-panel { top: 0 !important; width: 100vw !important; }
+  }
 </style>
 </head>
 <body>

@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { seeded } from "@/harbour/random";
 import { BOOKCASE_X, SHELF_WIDTH, SHELVES } from "./joinery";
 import { luminance } from "./parts";
+import { HASH } from "../lib/glsl";
 
 export type RoomBook = { title: string; author: string; cover: string | null; color: string | null };
 export type RoomCompany = { name: string; sector: string };
@@ -32,7 +33,7 @@ const SECTOR_CLOTHS = ["#6a2a2a", "#28493b", "#22405a", "#7d5a26", "#c4b28a"];
 const BETWEEN = 0.0012;
 const FACING_ROOM = 0.016;
 /** One book in this many shows its cover. */
-const FACING_EVERY = 5;
+export const FACING_EVERY = 5;
 
 const widthOf = (v: Volume) => (v.faces ? v.deep + FACING_ROOM : v.thick + BETWEEN);
 
@@ -216,9 +217,9 @@ vW = (instanceMatrix * vec4(transformed, 1.0)).xyz;`,
         `#include <common>
 varying vec3 vL; varying float vFace; varying vec4 vSpine; varying vec4 vCover; varying vec3 vCol; varying vec3 vDim; varying vec3 vW;
 uniform sampler2D uSheet;
-float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float cloth(vec2 p){ vec2 q = p * 2000.0; return (sin(q.x) * sin(q.y) * 0.5 + (h21(floor(q / 3.14)) - 0.5)) * (1.0 - smoothstep(0.5, 1.5, max(fwidth(q.x), fwidth(q.y)))); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+${HASH}
+float cloth(vec2 p){ vec2 q = p * 2000.0; return (sin(q.x) * sin(q.y) * 0.5 + (h1(floor(q / 3.14)) - 0.5)) * (1.0 - smoothstep(0.5, 1.5, max(fwidth(q.x), fwidth(q.y)))); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
 vec3 cut(vec4 a, vec2 uv){ return texture2D(uSheet, vec2(a.x + uv.x * a.z, 1.0 - a.y - (1.0 - uv.y) * a.w)).rgb; }`,
       )
       .replace(

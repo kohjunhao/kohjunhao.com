@@ -516,8 +516,17 @@ function App() {
     return m;
   }, [hands]);
 
+  // The header wraps on a narrow screen, so the history panel starts wherever it ends.
+  const [headerHeight, setHeaderHeight] = useState(60);
+  useEffect(() => {
+    const bar = document.querySelector('.top-bar');
+    const watch = new ResizeObserver(() => setHeaderHeight(bar.offsetHeight));
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, []);
+
   return (
-    <div style={{ position: 'relative', height: '100vh', overflow: 'hidden' }}>
+    <div style={{ position: 'relative', height: '100dvh', overflowX: 'hidden', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
       <div className="stage-bg" />
 
       <Header
@@ -538,12 +547,7 @@ function App() {
         <HudOverlay bustProb={activeBustProb} dealerTrend={dealerTrend} />
       )}
 
-      <div style={{
-        position: 'absolute',
-        top: 60, left: 0, right: historyOpen ? 380 : 0, bottom: 0,
-        display: 'flex', flexDirection: 'column',
-        transition: 'right 280ms cubic-bezier(.22,.9,.24,1)',
-      }}>
+      <div className={historyOpen ? 'table-area beside-history' : 'table-area'}>
         <GameStage
           phase={phase}
           dealer={dealer}
@@ -596,6 +600,7 @@ function App() {
       </div>
 
       <HistoryPanel
+        top={headerHeight}
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}
         history={history}
@@ -633,6 +638,7 @@ function App() {
       )}
 
       <button
+        className="lab-open"
         onClick={() => setLabOpen(true)}
         title="Monte Carlo lab (L)"
         style={{
@@ -667,7 +673,7 @@ function GameStage({ phase, dealer, dealerHoleHidden, hands, handsByBox, activeH
   const dealerSoft = !dealerHoleHidden && dealer.length > 0 ? handValue(dealer).soft : false;
 
   return (
-    <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '36px 0 12px' }}>
+    <div style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 28, padding: '36px 0 12px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ width: 5, height: 5, borderRadius: '50%', background: phase === 'dealer' ? 'var(--green)' : 'var(--ink-4)',
@@ -689,7 +695,7 @@ function GameStage({ phase, dealer, dealerHoleHidden, hands, handsByBox, activeH
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-end', justifyContent: 'center', flexWrap: 'nowrap', padding: '0 32px' }}>
+      <div style={{ display: 'flex', gap: 32, alignItems: 'flex-end', justifyContent: 'center', flexWrap: 'wrap', padding: '0 12px' }}>
         {Array.from({ length: activeBoxes }).map((_, b) => {
           const boxHands = handsByBox[b] || [];
           const firstIdx = boxHands[0]?.idx;
@@ -697,7 +703,7 @@ function GameStage({ phase, dealer, dealerHoleHidden, hands, handsByBox, activeH
           return (
             <div key={b} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, minWidth: 190 }}>
               {boxHands.length > 0 ? (
-                <div style={{ display: 'flex', gap: boxHands.length > 1 ? 20 : 0, alignItems: 'flex-end' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: boxHands.length > 1 ? 20 : 0, alignItems: 'flex-end' }}>
                   {boxHands.map(h => {
                     const v = handValue(h.cards);
                     const isActive = activeHandIdx === h.idx;
@@ -817,7 +823,7 @@ function ControlBar(props) {
   } = props;
 
   return (
-    <div style={{
+    <div className="control-bar" style={{
       borderTop: '1px solid var(--line)',
       background: 'linear-gradient(180deg, rgba(12,16,22,0.6), var(--bg-0))',
       backdropFilter: 'blur(8px)',
@@ -854,7 +860,7 @@ function ControlBar(props) {
         </div>
       )}
       {phase === 'settled' && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, height: 60 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 14, minHeight: 60 }}>
           <button className="btn btn-ghost" onClick={nextRound}>Change Bet</button>
           <button className="btn btn-primary btn-lg" onClick={nextRound} style={{ minWidth: 200 }}>
             NEXT HAND
@@ -868,7 +874,7 @@ function ControlBar(props) {
 
 function InsuranceControls({ takeInsurance }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 60, gap: 14 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', minHeight: 60, gap: 14 }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
         <div style={{ fontSize: 13, fontWeight: 600 }}>Dealer shows Ace</div>
         <div className="mono" style={{ fontSize: 10, color: 'var(--ink-3)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
@@ -896,7 +902,7 @@ function BettingControls({ activeBoxes, setActiveBoxes, bets, setBetForBox, curr
   };
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr auto', gap: 24, alignItems: 'center' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 24, alignItems: 'center' }}>
       <div>
         <div className="label-micro" style={{ marginBottom: 6 }}>Hands</div>
         <div className="seg">
@@ -965,14 +971,14 @@ function SideBetControl({ label, title, boxes, bets, onSet, color }) {
         fontWeight: 600,
       }} onClick={() => setOpen(v => !v)}>{label}</button>
       {open && (
-        <div className="panel fade-up" style={{ position: 'absolute', bottom: 32, left: 0, zIndex: 30, padding: 12, minWidth: 260, boxShadow: '0 20px 40px rgba(0,0,0,0.6)' }}>
+        <div className="panel fade-up side-bets" style={{ position: 'absolute', bottom: 32, left: 0, zIndex: 30, padding: 12, minWidth: 260, boxShadow: '0 20px 40px rgba(0,0,0,0.6)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
             <div className="label-micro">{title}</div>
             <div style={{ flex: 1 }} />
             <button className="btn btn-xs btn-ghost" onClick={() => setOpen(false)}>Done</button>
           </div>
           {Array.from({ length: boxes }).map((_, b) => (
-            <div key={b} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}>
+            <div key={b} className="side-row" style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}>
               <div className="label-micro" style={{ width: 40 }}>Box {b+1}</div>
               <input type="number" value={bets[b] || 0} onChange={e => onSet(b, Number(e.target.value) || 0)} style={{ width: 80, fontSize: 12, padding: '4px 8px' }} min="0" step="5" />
               {SIDE_BET_PRESETS.map(p => (
@@ -992,7 +998,7 @@ function SideBetControl({ label, title, boxes, bets, onSet, color }) {
 
 function PlayingControls({ doHit, doStand, doDouble, doSplit, doSurrender, canSplit, canDouble, canSurrender }) {
   return (
-    <div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'center', height: 60 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'center', minHeight: 60 }}>
       <button className="btn btn-primary btn-lg" onClick={doHit} style={{ minWidth: 130 }}>
         HIT
         <span className="kbd" style={{ background: 'rgba(0,0,0,0.15)', borderColor: 'rgba(0,0,0,0.2)', color: '#041007' }}>H</span>

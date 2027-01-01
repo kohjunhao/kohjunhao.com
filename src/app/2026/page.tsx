@@ -28,7 +28,7 @@ export default function FilmPage() {
           Log
         </Link>
       </header>
-      <video controls playsInline preload="metadata" poster={FILM.poster} width={FILM.width} height={FILM.height}>
+      <video controls playsInline preload="none" poster={FILM.poster} width={FILM.width} height={FILM.height}>
         <source src={FILM.src} type="video/mp4" />
         <a href={FILM.src}>Download the film</a>
       </video>

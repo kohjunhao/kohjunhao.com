@@ -21,13 +21,13 @@ The data lives in `src/content/` and `src/data/`. Each kind of content has one t
 
 - `log.ts` groups the log by month and gives each entry its date, status and link.
 - `shelf.ts` describes the films, games and books as columns and rows, with their covers.
-- `portfolio.ts` lists the companies A to Z with their sectors and counts. Notes, years and
-  links in `stock.ts` never reach a page.
+- `portfolio.ts` lists the companies A to Z with their sectors and counts. `stock.ts` holds names
+  only: notes, years and links about an investment never go in this repo.
 - `articles.ts` holds the essays.
 - `feed.ts` writes the log and the essays as an Atom feed, served at `/feed.xml`.
 
-`src/lib/format.ts` formats dates and counts. `src/lib/plate.ts` is the sky behind the share card,
-and it also gives the time in Singapore. `src/lib/view.ts` says which part of the harbour each
+`src/lib/format.ts` formats dates and counts. `src/lib/clock.ts` gives the time in Singapore, and
+`src/lib/plate.ts` is the sky behind the share card. `src/lib/view.ts` says which part of the harbour each
 address looks at.
 
 The pages in `src/app/(harbour)/` share one layout, which keeps the picture alive while you move
@@ -37,8 +37,11 @@ the same HTML reads as a plain document under the 1828 plate.
 
 The picture itself is in `src/harbour/`:
 
-- `harbour.ts` builds the scene, moves the camera and answers what lies under the pointer.
-- `fleet.ts` holds the seven rigs, `town.ts` the buildings, `roads.ts` where each vessel lies.
+- `harbour.ts` runs the picture and moves the camera. `scene.ts` builds what stands in it, `voyage.ts`
+  says where the camera stands for each page, and `picking.ts` answers what lies under the pointer.
+- `fleet.ts` puts together the seven rigs from `western.ts` and `eastern.ts`, which use the hulls and
+  sails in `rigging.ts` and the mesh builder in `mesh.ts`. `town.ts` holds the buildings, `roads.ts`
+  where each vessel lies.
 - `shaders.ts` cuts the engraved lines, and `light.ts` sets the colours for each hour.
 - `governor.ts` draws fewer pixels on a slow device until it keeps up.
 
@@ -70,13 +73,10 @@ npm run data
 
 runs, in order:
 
-- `scripts/build-activity.mjs`: commits per day across local repos and prompts per day from
-  the coding-agent history, into `src/data/activity.json`. Counts only.
 - `scripts/build-shelf.mjs`: the public columns of the private shelf sheet
   (`data/raw/shelf.json`, not in the repo) into `src/data/shelf.json`.
 - `scripts/build-shelf-covers.mjs`: cover art for the shelf, first from the pictures chosen in
   `scripts/cover-picks.json`, then from Open Library, the Steam store and English Wikipedia, into `public/shelf/`, with `src/data/covers.json` as the manifest.
-- `scripts/build-logos.mjs`: company logos into `public/logos/`.
 
 Also:
 
